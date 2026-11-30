@@ -67,36 +67,67 @@ function formatDate(dateString) {
 
   return `${day}/${month}/${year}`;
 }
-// Helper: Saare works ("Index" sheet) me se max invoiceNo nikal kar +1 return karega
-const getNextInvoiceNumber = async () => {
+
+// Helper: Saare works ("Index" sheet) ke legacy + multiple bills me se saare used invoice numbers aur max nikalega
+const getAllUsedInvoiceData = async (excludeWorkId = null) => {
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId: SPREADSHEET_ID,
     range: "Index!A2:Z",
   });
 
   const rows = response.data.values || [];
+  const usedSet = new Set();
   let maxInvoiceNo = 0;
 
   rows.forEach((row) => {
+    const rowWorkId = String(row[0] || "").trim();
+    if (excludeWorkId && rowWorkId === String(excludeWorkId).trim()) {
+      return; // Current work ke purane bills ko exclude karein jab update check ho
+    }
+
     if (!row[2]) return;
     try {
       const rowDetails = JSON.parse(row[2]);
-      const currentNo = Number(rowDetails?.invoiceNo) || 0;
-      if (currentNo > maxInvoiceNo) {
-        maxInvoiceNo = currentNo;
+
+      // 1. Legacy single invoiceNo check
+      const legacyNo = Number(rowDetails?.invoiceNo) || 0;
+      if (legacyNo > 0) {
+        usedSet.add(legacyNo);
+        if (legacyNo > maxInvoiceNo) maxInvoiceNo = legacyNo;
+      }
+
+      // 2. Multiple bills array check
+      if (Array.isArray(rowDetails?.bills)) {
+        rowDetails.bills.forEach((b) => {
+          const bNo = Number(b?.invoiceNo) || 0;
+          if (bNo > 0) {
+            usedSet.add(bNo);
+            if (bNo > maxInvoiceNo) maxInvoiceNo = bNo;
+          }
+        });
       }
     } catch {
       // Non-JSON ya empty cell ko safely skip karein
     }
   });
 
-  return maxInvoiceNo + 1;
+  return { usedSet, maxInvoiceNo };
+};
+
+// Helper: Guaranteed unique next invoice number generator
+const getNextInvoiceNumber = async (extraUsedSet = new Set()) => {
+  const { usedSet, maxInvoiceNo } = await getAllUsedInvoiceData();
+  let candidate = maxInvoiceNo + 1;
+  while (usedSet.has(candidate) || extraUsedSet.has(candidate)) {
+    candidate += 1;
+  }
+  return candidate;
 };
 
 export const getBillDetails = async (req, res) => {
   try {
     const workId = req.params.id;
-    const houseCount = await getHouseCount(workId);
+    const totalHouses = await getHouseCount(workId);
     const work = await sheet.findById(SPREADSHEET_ID, "Index", workId);
 
     if (!work) {
@@ -105,30 +136,71 @@ export const getBillDetails = async (req, res) => {
 
     const spot = JSON.parse(work[1] || "{}");
     const details = JSON.parse(work[2] || "{}");
+    const defaultRate =
+      Number(details?.price) || Number(details?.surveyHouseRate) || 0;
 
-    // Agar is work ka invoiceNo pehle se nahi hai, toh saare works ka max + 1 auto-generate karein
-    const invoiceNo =
-      Number(details?.invoiceNo) > 0
-        ? Number(details.invoiceNo)
-        : await getNextInvoiceNumber();
+    let bills = [];
+
+    if (Array.isArray(details?.bills) && details.bills.length > 0) {
+      bills = details.bills.map((b, idx) => ({
+        id: b.id || `bill_${workId}_${idx + 1}`,
+        invoiceNo: Number(b.invoiceNo) || 0,
+        date: b.date || "",
+        houseCount: Number(b.houseCount) ?? 0,
+        price: Number(b.price) ?? defaultRate,
+        description: b.description || "",
+      }));
+    } else {
+      // Backward compatibility: legacy single bill ya brand-new bill
+      const invoiceNo =
+        Number(details?.invoiceNo) > 0
+          ? Number(details.invoiceNo)
+          : await getNextInvoiceNumber();
+
+      bills = [
+        {
+          id: `bill_${workId}_1`,
+          invoiceNo,
+          date: details?.billDate || "",
+          houseCount:
+            details?.billHouseCount !== undefined
+              ? Number(details.billHouseCount)
+              : totalHouses,
+          price: defaultRate,
+          description: details?.description || "",
+        },
+      ];
+    }
+
+    const nextInvoiceNo = await getNextInvoiceNumber(
+      new Set(bills.map((b) => Number(b.invoiceNo))),
+    );
 
     const bill = {
-      gaam: spot?.gaam,
-      taluka: spot?.taluka,
-      district: spot?.district,
-      year: details?.taxYear,
-
-      invoiceNo,
-      description: details?.description,
-      price: details?.price,
-      date: details?.billDate,
-
-      houseCount,
+      gaam: spot?.gaam || "",
+      taluka: spot?.taluka || "",
+      district: spot?.district || "",
+      year: details?.taxYear || details?.akaraniYear || "",
+      totalHouses,
+      nextInvoiceNo,
+      bills,
+      // Single Quotation info (always 1 quotation per village)
+      quotation: {
+        quotationNo: bills[0]?.invoiceNo || 1,
+        date: details?.quotationDate || bills[0]?.date || "",
+        price: bills[0]?.price || defaultRate,
+      },
+      // Legacy top-level fallback fields
+      invoiceNo: bills[0]?.invoiceNo,
+      description: bills[0]?.description,
+      price: bills[0]?.price,
+      date: bills[0]?.date,
+      houseCount: bills[0]?.houseCount,
     };
 
     res.json({ bill });
   } catch (err) {
-    console.error(err);
+    console.error("Error in getBillDetails:", err);
     res.status(500).json({ error: "Server error" });
   }
 };
@@ -136,57 +208,136 @@ export const getBillDetails = async (req, res) => {
 export const updateBillDetails = async (req, res) => {
   try {
     const { id } = req.params;
-    const { invoiceNo, description, price, date } = req.body;
-
     const work = await sheet.findById(SPREADSHEET_ID, "Index", id);
+
     if (!work) {
       return res.status(404).json({ error: "Work not found" });
     }
 
     const existingDetails = JSON.parse(work[2] || "{}");
+    const spot = JSON.parse(work[1] || "{}");
+    const totalHouses = await getHouseCount(id);
 
-    // Agar request me invoiceNo empty/0 aaye toh auto-generated next number save karein
-    const finalInvoiceNo =
-      Number(invoiceNo) > 0
-        ? Number(invoiceNo)
-        : Number(existingDetails?.invoiceNo) > 0
-          ? Number(existingDetails.invoiceNo)
-          : await getNextInvoiceNumber();
+    // Accept either `bills` array (new multi-bill) or single bill fields (fallback)
+    let incomingBills = Array.isArray(req.body.bills)
+      ? req.body.bills
+      : [
+          {
+            id: `bill_${id}_1`,
+            invoiceNo: req.body.invoiceNo,
+            date: req.body.date,
+            houseCount:
+              req.body.houseCount !== undefined
+                ? req.body.houseCount
+                : totalHouses,
+            price: req.body.price,
+            description: req.body.description,
+          },
+        ];
+
+    if (incomingBills.length === 0) {
+      return res.status(400).json({ error: "ઓછામાં ઓછું એક બિલ જરૂરી છે." });
+    }
+
+    // Fetch all used invoice numbers from OTHER works for strict uniqueness validation
+    const { usedSet: otherWorksUsedSet, maxInvoiceNo } =
+      await getAllUsedInvoiceData(id);
+
+    const currentWorkSeenSet = new Set();
+    let runningMax = maxInvoiceNo;
+
+    // Track highest invoice number in incoming bills too so auto-assign never collides
+    incomingBills.forEach((b) => {
+      const n = Number(b?.invoiceNo) || 0;
+      if (n > runningMax) runningMax = n;
+    });
+
+    const sanitizedBills = [];
+
+    for (let i = 0; i < incomingBills.length; i++) {
+      const item = incomingBills[i];
+      let invNo = Number(item?.invoiceNo) || 0;
+
+      if (invNo <= 0) {
+        // Auto-assign globally unique invoice number
+        let candidate = runningMax + 1;
+        while (
+          otherWorksUsedSet.has(candidate) ||
+          currentWorkSeenSet.has(candidate)
+        ) {
+          candidate += 1;
+        }
+        invNo = candidate;
+        runningMax = candidate;
+      } else {
+        // Validate uniqueness against other villages AND other bills of this village
+        if (otherWorksUsedSet.has(invNo)) {
+          return res.status(400).json({
+            error: `Invoice No. ${invNo} પહેલેથી બીજા ગામના બિલમાં વપરાયેલ છે! કૃપા કરીને અલગ Invoice No. દાખલ કરો.`,
+          });
+        }
+        if (currentWorkSeenSet.has(invNo)) {
+          return res.status(400).json({
+            error: `Invoice No. ${invNo} આ ગામના બે બિલમાં ડુપ્લિકેટ છે! દરેક બિલનો Invoice No. અલગ હોવો જોઈએ.`,
+          });
+        }
+      }
+
+      currentWorkSeenSet.add(invNo);
+
+      sanitizedBills.push({
+        id: item?.id || `bill_${id}_${Date.now()}_${i + 1}`,
+        invoiceNo: invNo,
+        date: item?.date || "",
+        houseCount: Number(item?.houseCount) || 0,
+        price: Number(item?.price) || 0,
+        description: item?.description || "",
+      });
+    }
+
+    const firstBill = sanitizedBills[0];
 
     work[2] = JSON.stringify({
       ...existingDetails,
-      invoiceNo: finalInvoiceNo,
-      description,
-      price,
-      billDate: date,
+      bills: sanitizedBills,
+      // Keep primary fields synced for backward compatibility
+      invoiceNo: firstBill.invoiceNo,
+      description: firstBill.description,
+      price: firstBill.price,
+      billDate: firstBill.date,
+      billHouseCount: firstBill.houseCount,
     });
 
     await sheet.update(SPREADSHEET_ID, "Index", id, work);
 
-    const houseCount = await getHouseCount(id);
-    const spot = JSON.parse(work[1] || "{}");
-    const details = JSON.parse(work[2] || "{}");
+    const nextInvoiceNo = await getNextInvoiceNumber(currentWorkSeenSet);
 
     const bill = {
-      gaam: spot?.gaam,
-      taluka: spot?.taluka,
-      district: spot?.district,
-      year: details?.akaraniYear,
-
-      invoiceNo: details?.invoiceNo || 0,
-      description: details?.description || 0,
-      price: details?.price || 0,
-      date: details?.billDate,
-      houseCount,
+      gaam: spot?.gaam || "",
+      taluka: spot?.taluka || "",
+      district: spot?.district || "",
+      year: existingDetails?.taxYear || existingDetails?.akaraniYear || "",
+      totalHouses,
+      nextInvoiceNo,
+      bills: sanitizedBills,
+      quotation: {
+        quotationNo: firstBill.invoiceNo,
+        date: existingDetails?.quotationDate || firstBill.date,
+        price: firstBill.price,
+      },
+      invoiceNo: firstBill.invoiceNo,
+      description: firstBill.description,
+      price: firstBill.price,
+      date: firstBill.date,
+      houseCount: firstBill.houseCount,
     };
 
-    console.log("Updated Bill Details: ", bill);
     res.json({
       message: "Bill details updated successfully",
       bill,
     });
   } catch (err) {
-    console.error(err);
+    console.error("Error in updateBillDetails:", err);
     res.status(500).json({ error: "Server error during update" });
   }
 };
@@ -250,6 +401,7 @@ export const addDetails = async (req, res) => {
         gaam: req.body.details?.gaam,
         taluka: req.body.details?.taluka,
         district: req.body.details?.district,
+        type: req.body.spot?.type,
       } || {},
     );
 

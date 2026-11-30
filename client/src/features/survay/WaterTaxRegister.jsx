@@ -1307,13 +1307,13 @@ const WaterTaxRegister = () => {
                   <thead className="thead">
                     <tr>
                       <th className="th" style={{ maxWidth: "45px" }}>
-                        <span className="formatting">ક્રમ નંબર</span>
+                        <span className="formatting"> કનેકશન નંબર </span>
                       </th>
                       <th className="th" style={{ maxWidth: "90px" }}>
                         <span className="formatting">વિસ્તારનું નામ</span>
                       </th>
                       <th className="th" style={{ maxWidth: "45px" }}>
-                        <span className="formatting"> કનેકશન નંબર </span>
+                        <span className="formatting"> મિલ્કત ક્રમાંક </span>
                       </th>
                       <th className="th" style={{ maxWidth: "160px" }}>
                         <span className="formatting">
@@ -1385,7 +1385,7 @@ const WaterTaxRegister = () => {
                             }}
                           >
                             <span className="formatting">
-                              {toGujaratiNumber(record[2])}
+                              {toGujaratiNumber(Number(record[0] || 0) || "")}
                             </span>
                           </td>
 
@@ -1406,7 +1406,7 @@ const WaterTaxRegister = () => {
                             }}
                           >
                             <span className="formatting">
-                              {toGujaratiNumber(Number(record[0] || 0) || "")}
+                              {toGujaratiNumber(record[2])}
                             </span>
                           </td>
 
