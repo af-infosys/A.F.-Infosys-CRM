@@ -1,9 +1,9 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useMemo } from "react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import "./bill.scss";
 import apiPath from "../../isProduction";
-import { Edit, Save } from "lucide-react";
+import { Edit, Save, Plus, Trash2 } from "lucide-react";
 import numberToGujaratiWords from "../../components/ToGujarati";
 
 import LOGOpng from "../../assets/logo.png";
@@ -30,29 +30,154 @@ function WaterBillView() {
 
   const { projectId } = useParams();
 
-  const [billData, setBillData] = useState({
+  // Today's date in YYYY-MM-DD (timezone-safe)
+  const getTodayInputDate = () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  // <input type="date"> ke liye "YYYY-MM-DD" format
+  const formatDateForInput = (dateVal) => {
+    if (!dateVal) return getTodayInputDate();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(dateVal).trim())) {
+      return String(dateVal).trim();
+    }
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return getTodayInputDate();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  // Bill aur Quotation PDF me dikhane ke liye "DD/MM/YYYY" format
+  const formatDateForDisplay = (dateVal) => {
+    if (!dateVal) return "///";
+    const str = String(dateVal).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      const [yyyy, mm, dd] = str.split("-");
+      return `${dd}/${mm}/${yyyy}`;
+    }
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return dateVal;
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  };
+
+  // Invoice No. suffix "DD-MM-YYYY"
+  const formatInvoiceDateSuffix = (dateVal) => {
+    const display = formatDateForDisplay(dateVal || getTodayInputDate());
+    return display.replace(/\//g, "-");
+  };
+
+  const [metaInfo, setMetaInfo] = useState({
     gaam: "loading...",
     taluka: "",
     district: "",
     year: "",
-    taluka: "",
-    district: "",
-
-    invoiceNo: 0,
-    date: "",
-
-    houseCount: 0,
-    price: 0,
+    totalHouses: 0,
+    nextInvoiceNo: 1,
   });
 
+  const [bills, setBills] = useState([
+    {
+      id: "water_bill_initial_1",
+      invoiceNo: 0,
+      date: getTodayInputDate(),
+      houseCount: 0,
+      price: 0,
+      description: "",
+    },
+  ]);
+
+  const [activeBillIndex, setActiveBillIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleFormChange = (e) => {
+  const activeBill = bills[activeBillIndex] || bills[0] || {};
+  const quotationBill = bills[0] || activeBill;
+
+  const totalVillageCount = Number(metaInfo.totalHouses) || 0;
+  const totalBilledCount = useMemo(
+    () => bills.reduce((sum, b) => sum + (Number(b.houseCount) || 0), 0),
+    [bills],
+  );
+  const remainingCount = Math.max(0, totalVillageCount - totalBilledCount);
+
+  const handleActiveBillChange = (e) => {
     const { name, value } = e.target;
-    setBillData((prev) => ({
+    setBills((prevBills) =>
+      prevBills.map((b, idx) => {
+        if (idx !== activeBillIndex) return b;
+        return {
+          ...b,
+          [name]:
+            name === "price" || name === "houseCount" || name === "invoiceNo"
+              ? value === ""
+                ? ""
+                : Number(value)
+              : value,
+        };
+      }),
+    );
+  };
+
+  // Add new split water bill with remaining count, same price & next unique NR invoiceNo
+  const handleAddSplitBill = () => {
+    const maxCurrentInv = bills.reduce(
+      (max, b) => Math.max(max, Number(b.invoiceNo) || 0),
+      0,
+    );
+    const usedSet = new Set(bills.map((b) => Number(b.invoiceNo) || 0));
+
+    let nextInv = Math.max(
+      Number(metaInfo.nextInvoiceNo) || 1,
+      maxCurrentInv + 1,
+    );
+    while (usedSet.has(nextInv)) {
+      nextInv += 1;
+    }
+
+    const defaultRate =
+      Number(activeBill?.price) || Number(bills[0]?.price) || 0;
+
+    const newBill = {
+      id: `water_bill_${projectId}_${Date.now()}`,
+      invoiceNo: nextInv,
+      date: getTodayInputDate(),
+      houseCount: remainingCount,
+      price: defaultRate,
+      description: activeBill?.description || "",
+    };
+
+    const updatedBills = [...bills, newBill];
+    setBills(updatedBills);
+    setActiveBillIndex(updatedBills.length - 1);
+    setMetaInfo((prev) => ({
       ...prev,
-      [name]: name === "price" ? Number(value) : value,
+      nextInvoiceNo: nextInv + 1,
     }));
+  };
+
+  const handleDeleteSplitBill = (indexToRemove) => {
+    if (bills.length <= 1) return;
+    if (
+      !window.confirm(
+        `શું તમે ખરેખર Bill #${indexToRemove + 1} (Invoice No. ${bills[indexToRemove]?.invoiceNo}) દૂર કરવા માંગો છો?`,
+      )
+    ) {
+      return;
+    }
+
+    const updated = bills.filter((_, idx) => idx !== indexToRemove);
+    setBills(updated);
+    setActiveBillIndex((prev) =>
+      prev >= updated.length ? Math.max(0, updated.length - 1) : prev,
+    );
   };
 
   const fetchWithBackoff = async (url, options, maxRetries = 5) => {
@@ -60,7 +185,6 @@ function WaterBillView() {
       try {
         const response = await fetch(url, options);
         if (!response.ok) {
-          // Read error message from body if available
           const errorBody = await response
             .json()
             .catch(() => ({ error: `HTTP error! Status: ${response.status}` }));
@@ -68,7 +192,7 @@ function WaterBillView() {
             errorBody.error || `HTTP error! Status: ${response.status}`,
           );
         }
-        return response; // Return the raw response for parsing outside
+        return response;
       } catch (error) {
         if (attempt === maxRetries - 1) throw error;
         const delay = Math.pow(2, attempt) * 1000;
@@ -78,23 +202,76 @@ function WaterBillView() {
     throw new Error("Maximum retry attempts reached.");
   };
 
+  const applyServerBillResponse = (fetchedBill) => {
+    setMetaInfo({
+      gaam: fetchedBill.gaam || "",
+      taluka: fetchedBill.taluka || "",
+      district: fetchedBill.district || "",
+      year: fetchedBill.year || "",
+      totalHouses: Number(fetchedBill.totalHouses) || 0,
+      nextInvoiceNo: Number(fetchedBill.nextInvoiceNo) || 1,
+    });
+
+    if (Array.isArray(fetchedBill.bills) && fetchedBill.bills.length > 0) {
+      setBills(
+        fetchedBill.bills.map((b, idx) => ({
+          id: b.id || `water_bill_${projectId}_${idx + 1}`,
+          invoiceNo: Number(b.invoiceNo) || 0,
+          date: formatDateForInput(b.date),
+          houseCount: Number(b.houseCount) ?? 0,
+          price: Number(b.price) ?? 0,
+          description: b.description || "",
+        })),
+      );
+    } else {
+      setBills([
+        {
+          id: `water_bill_${projectId}_1`,
+          invoiceNo: Number(fetchedBill.invoiceNo) || 0,
+          date: formatDateForInput(fetchedBill.date),
+          houseCount: Number(fetchedBill.houseCount) ?? 0,
+          price: Number(fetchedBill.price) ?? 0,
+          description: fetchedBill.description || "",
+        },
+      ]);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const seen = new Set();
+    for (const b of bills) {
+      const num = Number(b.invoiceNo) || 0;
+      if (num <= 0) {
+        alert("દરેક બિલનો માન્ય Invoice No. દાખલ કરો.");
+        return;
+      }
+      if (seen.has(num)) {
+        alert(
+          `Invoice No. ${num} બે બિલમાં ડુપ્લિકેટ છે! દરેક બિલનો Invoice No. અલગ હોવો જોઈએ.`,
+        );
+        return;
+      }
+      seen.add(num);
+    }
+
     setIsLoading(true);
+    const endpoint = `${await apiPath()}/api/valuation/bill/${projectId}?type=water`;
 
-    const id = "6882180eab7cc70564b9fb4b";
-    const endpoint = `${await apiPath()}/api/valuation/bill/${projectId}`;
-
-    // Payload structure must match the backend controller's expectation
     const payload = {
-      invoiceNo: billData.invoiceNo,
-      description: billData.description,
-      price: billData.price,
-      date: billData.date,
+      billType: "water",
+      bills: bills.map((b) => ({
+        id: b.id,
+        invoiceNo: Number(b.invoiceNo) || 0,
+        date: b.date,
+        houseCount: Number(b.houseCount) || 0,
+        price: Number(b.price) || 0,
+        description: b.description || "",
+      })),
     };
 
     try {
-      // 1. Send the request
       const response = await fetchWithBackoff(endpoint, {
         method: "PUT",
         headers: {
@@ -104,20 +281,12 @@ function WaterBillView() {
         body: JSON.stringify(payload),
       });
 
-      // 2. CRITICAL FIX: Parse the JSON body from the response object
       const result = await response.json();
 
-      console.log("Update result:", result);
-
       if (result.bill) {
-        // Update the main bill data state using the data returned from the backend
-        // The backend returns price (total), houseCount, invoiceNo, etc.
-
-        setBillData(result.bill || {});
-        console.log("Bill data updated from server response:", result.bill);
+        applyServerBillResponse(result.bill);
         alert(result.message || "Bill details updated successfully!");
       } else {
-        // Handle unexpected response structure
         throw new Error(
           "Update successful, but missing 'bill' data in response.",
         );
@@ -136,22 +305,28 @@ function WaterBillView() {
 
   useEffect(() => {
     const fetchBillDetails = async () => {
-      fetch(`${await apiPath()}/api/valuation/bill/${projectId}`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          console.log("Fetched Bill Details: ", data?.bill);
-          setBillData(data?.bill || {});
-        });
+      try {
+        const res = await fetch(
+          `${await apiPath()}/api/valuation/bill/${projectId}?type=water`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          },
+        );
+        const data = await res.json();
+        if (data?.bill) {
+          applyServerBillResponse(data.bill);
+        }
+      } catch (err) {
+        console.error("Error fetching water bill details:", err);
+      }
     };
 
     fetchBillDetails();
-  }, []);
+  }, [projectId]);
 
   const handleDownloadPdf = () => {
     const input = reportRef.current;
@@ -173,7 +348,9 @@ function WaterBillView() {
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
       pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-      pdf.save("A.F.Infosys-Bill.pdf");
+      pdf.save(
+        `${metaInfo?.gaam || "A.F.Infosys"}-Water-Bill-${activeBill?.invoiceNo || activeBillIndex + 1}.pdf`,
+      );
     });
   };
 
@@ -197,7 +374,7 @@ function WaterBillView() {
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
       pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-      pdf.save("A.F.Infosys-Quotation.pdf");
+      pdf.save(`${metaInfo?.gaam || "A.F.Infosys"}-Water-Quotation.pdf`);
     });
   };
 
@@ -221,7 +398,9 @@ function WaterBillView() {
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
       pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-      pdf.save("A.F.Infosys-Bill.pdf");
+      pdf.save(
+        `${metaInfo?.gaam || "A.F.Infosys"}-Water-Bill-${activeBill?.invoiceNo || activeBillIndex + 1}.pdf`,
+      );
     });
   };
 
@@ -245,146 +424,225 @@ function WaterBillView() {
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
       pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-      pdf.save("A.F.Infosys-Quotation.pdf");
+      pdf.save(`${metaInfo?.gaam || "A.F.Infosys"}-Water-Quotation.pdf`);
     });
   };
 
-  const totalAmount = (billData?.houseCount * billData?.price).toFixed(2) || 0;
+  const activeBillTotal = (
+    (Number(activeBill?.houseCount) || 0) * (Number(activeBill?.price) || 0)
+  ).toFixed(2);
 
   return (
-    // The main container for the bill view. We use Tailwind CSS for styling.
-    <div className="bg-gray-100 min-h-screen flex justify-center items-center py-12 px-4">
+    <div className="bg-gray-100 min-h-screen flex justify-center items-start py-8 px-3 sm:px-4">
       <div className="container mx-auto p-2 sm:p-6 lg:p-8 rounded-2xl max-w-4xl w-full">
-        <div className="lg:w-1/3">
-          <div className="bg-white p-6 rounded-xl shadow-xl border border-gray-200 sticky lg:top-24">
-            <h2 className="text-xl font-semibold mb-4 text-purple-600 flex items-center">
-              <Edit className="w-5 h-5 mr-2" />
-              બિલ વિગતો એડિટ કરો (Edit Bill Details)
-            </h2>
+        {/* ================= WATER BILL EDITOR CARD ================= */}
+        <div className="w-full max-w-2xl mx-auto mb-6">
+          <div className="bg-white p-5 sm:p-6 rounded-xl shadow-xl border border-gray-200">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 className="text-xl font-semibold text-purple-600 flex items-center">
+                <Edit className="w-5 h-5 mr-2" />
+                બિલ વિગતો એડિટ કરો (Multiple Water Bills)
+              </h2>
+
+              <button
+                type="button"
+                onClick={handleAddSplitBill}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold rounded-lg shadow-sm transition"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add New Bill (Split)</span>
+              </button>
+            </div>
+
+            {/* Village Info & Split Context Bar */}
+            <div className="p-3 border border-blue-100 bg-blue-50 rounded-lg text-sm text-gray-700 mb-4 space-y-2">
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <p>
+                  <strong>ગામ :</strong> {metaInfo.gaam}
+                </p>
+                <p>
+                  <strong>તાલુકો :</strong> {metaInfo.taluka}
+                </p>
+                <p>
+                  <strong>જિલ્લો :</strong> {metaInfo.district}
+                </p>
+                <p>
+                  <strong>વર્ષ :</strong> {metaInfo.year}
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
+                <span>
+                  કુલ સંખ્યા:{" "}
+                  <b className="text-gray-900">{totalVillageCount}</b>
+                </span>
+                <span>
+                  બિલ થયેલ: <b className="text-blue-700">{totalBilledCount}</b>
+                </span>
+                <span>
+                  બાકી:{" "}
+                  <b
+                    className={
+                      remainingCount === 0
+                        ? "text-green-700"
+                        : totalBilledCount > totalVillageCount
+                          ? "text-red-600"
+                          : "text-amber-700"
+                    }
+                  >
+                    {totalVillageCount - totalBilledCount}
+                  </b>
+                </span>
+              </div>
+            </div>
+
+            {/* Bill Switcher Tabs */}
+            <div className="flex flex-wrap items-center gap-2 mb-4 pb-3 border-b border-gray-200">
+              {bills.map((b, idx) => {
+                const isSelected = idx === activeBillIndex;
+                return (
+                  <div
+                    key={b.id || idx}
+                    className={`flex items-center rounded-lg border text-xs sm:text-sm font-bold transition overflow-hidden ${
+                      isSelected
+                        ? "bg-purple-600 text-white border-purple-600 shadow-xs"
+                        : "bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setActiveBillIndex(idx)}
+                      className="px-3 py-1.5"
+                    >
+                      Bill #{idx + 1} (Inv: {b.invoiceNo || "?"}-NR) —{" "}
+                      {b.houseCount || 0} નળ
+                    </button>
+                    {bills.length > 1 && (
+                      <button
+                        type="button"
+                        title="Delete this bill"
+                        onClick={() => handleDeleteSplitBill(idx)}
+                        className={`px-2 py-1.5 border-l ${
+                          isSelected
+                            ? "border-purple-500 hover:bg-purple-700 text-white"
+                            : "border-gray-300 hover:bg-red-100 text-red-600"
+                        }`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Read-only fields */}
-              <div className="p-2 border border-blue-100 bg-blue-50 rounded-lg text-sm text-gray-700">
-                <p>
-                  <strong>ગામ :</strong> {billData.gaam}
-                </p>
-                <p>
-                  <strong>તાલુકો :</strong> {billData.taluka}
-                </p>
-                <p>
-                  <strong>જિલ્લો :</strong> {billData.district}
-                </p>
-                <p>
-                  <strong>વર્ષ :</strong> {billData.year}
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="invoiceNo"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    ઇન્વોઇસ નંબર (Invoice No. — Bill #{activeBillIndex + 1})
+                  </label>
+                  <input
+                    type="number"
+                    id="invoiceNo"
+                    name="invoiceNo"
+                    min="1"
+                    value={activeBill.invoiceNo}
+                    onChange={handleActiveBillChange}
+                    className="mt-1 w-full input-field"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="date"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    તારીખ (Date — Bill #{activeBillIndex + 1})
+                  </label>
+                  <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value={activeBill.date || ""}
+                    onChange={handleActiveBillChange}
+                    className="mt-1 w-full input-field"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="houseCount"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    ઘર / નળની સંખ્યા (Count — Bill #{activeBillIndex + 1})
+                  </label>
+                  <input
+                    type="number"
+                    id="houseCount"
+                    name="houseCount"
+                    min="0"
+                    value={activeBill.houseCount}
+                    onChange={handleActiveBillChange}
+                    className="mt-1 w-full input-field"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="price"
+                    className="block text-sm font-medium text-gray-700"
+                  >
+                    પ્રતિ નળ ભાવ (Price Per Tap - ₹)
+                  </label>
+                  <input
+                    type="number"
+                    id="price"
+                    name="price"
+                    value={activeBill.price}
+                    onChange={handleActiveBillChange}
+                    className="mt-1 w-full input-field"
+                    step="0.01"
+                    min="0"
+                    required
+                  />
+                </div>
               </div>
 
-              {/* Editable Fields */}
-              <div>
-                <label
-                  htmlFor="invoiceNo"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  ઇન્વોઇસ નંબર (Invoice No.)
-                </label>
-                <input
-                  type="text"
-                  id="invoiceNo"
-                  name="invoiceNo"
-                  value={billData.invoiceNo}
-                  onChange={handleFormChange}
-                  className="mt-1 w-full input-field"
-                  required
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="date"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  તારીખ (Date)
-                </label>
-                <input
-                  type="text"
-                  id="date"
-                  name="date"
-                  value={billData.date}
-                  onChange={handleFormChange}
-                  className="mt-1 w-full input-field"
-                  required
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="houseCount"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  ઘરની સંખ્યા (House Count)
-                </label>
-                <input
-                  type="number"
-                  id="houseCount"
-                  name="houseCount"
-                  value={billData.houseCount}
-                  onChange={handleFormChange}
-                  className="mt-1 w-full input-field"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="price"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  પ્રતિ ઘર ભાવ (Price Per House - ₹)
-                </label>
-                <input
-                  type="number"
-                  id="price"
-                  name="price"
-                  value={billData.price}
-                  onChange={handleFormChange}
-                  className="mt-1 w-full input-field"
-                  step="0.01"
-                  min="0"
-                  required
-                />
-              </div>
-
-              {/* <div>
-                <label
-                  htmlFor="description"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  વિગત (Description)
-                </label>
-                <textarea
-                  id="description"
-                  name="description"
-                  value={billData.description}
-                  onChange={handleFormChange}
-                  rows="4"
-                  className="mt-1 w-full input-field"
-                  required
-                />
-              </div> */}
-
-              <div className="text-lg font-bold pt-2 text-center text-purple-700">
-                નવું કુલ: ₹{(billData.houseCount * billData.price).toFixed(2)}
+              <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base font-bold text-purple-800">
+                <span>
+                  Bill #{activeBillIndex + 1} કુલ: ₹{activeBillTotal}
+                </span>
+                <span>
+                  બધા બિલનું કુલ ({bills.length} Bills): ₹
+                  {bills
+                    .reduce(
+                      (sum, b) =>
+                        sum +
+                        (Number(b.houseCount) || 0) * (Number(b.price) || 0),
+                      0,
+                    )
+                    .toFixed(2)}
+                </span>
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2 bg-green-500 text-white font-semibold rounded-lg shadow-md hover:bg-green-600 transition duration-300 flex items-center justify-center disabled:bg-gray-400"
+                className="w-full py-2.5 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-300 flex items-center justify-center disabled:bg-gray-400"
               >
                 {isLoading ? (
                   "સેવ થઈ રહ્યું છે..."
                 ) : (
                   <>
-                    <Save className="w-4 h-4 mr-2" /> ફેરફારો સેવ કરો (Save
-                    Changes)
+                    <Save className="w-4 h-4 mr-2" /> બધા બિલ સેવ કરો (Save All
+                    Bills)
                   </>
                 )}
               </button>
@@ -392,8 +650,8 @@ function WaterBillView() {
           </div>
         </div>
 
-        {/* Download PDF button */}
-        <div className="flex justify-start p-4 mb-8">
+        {/* Toggle Letter Pad Button */}
+        <div className="flex justify-center p-4 mb-4">
           <button
             onClick={() => {
               setLetterPadView((prev) => !prev);
@@ -407,8 +665,8 @@ function WaterBillView() {
         {letterPadView ? (
           <>
             {/* Header Section */}
-            <h1 className="text-3xl font-bold text-center mb-6 mt-8 text-gray-800">
-              Bill/Invoice
+            <h1 className="text-3xl font-bold text-center mb-2 mt-4 text-gray-800">
+              Bill/Invoice (#{activeBillIndex + 1} of {bills.length})
             </h1>
             <h2 className="text-xl text-center text-gray-600">Owner & Sales</h2>
             <h2 className="text-xl text-center text-gray-600">
@@ -416,16 +674,16 @@ function WaterBillView() {
             </h2>
 
             {/* Download PDF button */}
-            <div className="flex justify-center p-4 mb-8">
+            <div className="flex justify-center p-4 mb-6">
               <button
                 onClick={handleDownloadPdf}
                 className="px-6 py-2 bg-purple-600 text-white font-semibold rounded-full shadow-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
               >
-                Download PDF
+                Download Bill #{activeBillIndex + 1} PDF
               </button>
             </div>
 
-            {/* Report - 1 */}
+            {/* Report - 1 (Selected Water Bill With Letter Pad) */}
             <div
               className="flex justify-start md:justify-center"
               style={{
@@ -479,13 +737,10 @@ function WaterBillView() {
                     </div>
                   </div>
                 </div>
+
                 {/* Business Name and Logo */}
                 <div id="title">
                   <div>
-                    <h2 className="text-5xl text-center font-extrabold mt-4">
-                      {/* A.F. Infosys */}
-                    </h2>
-
                     <p className="trans">
                       ગ્રામપંચાયત રેવન્યુ(જમાબંધી) વાર્ષીક હિસાબ, આકાણીસર્વે,
                       કરવેરા રજીસ્ટર, રોજમેળ, ગ્રામસુવિધા પોર્ટલ તથા ઓનલાઈન /
@@ -501,6 +756,7 @@ function WaterBillView() {
 
                   <img src={LOGOpng} alt="Logo" />
                 </div>
+
                 {/* Check info */}
                 <div className="w-full flex justify-center">
                   <span
@@ -516,32 +772,33 @@ function WaterBillView() {
                   </span>
                 </div>
                 <br />
+
                 {/* Invoice Details */}
                 <div
                   className="flex flex-col w-full p-2"
-                  style={{
-                    paddingInline: "20px",
-                  }}
+                  style={{ paddingInline: "20px" }}
                 >
                   <div className="flex justify-between">
                     <span>
                       Invoice No.{" "}
-                      <b className="text-red-700">{billData.invoiceNo}</b>
+                      <b className="text-red-700">
+                        {activeBill?.invoiceNo}-NR-
+                        {formatInvoiceDateSuffix(activeBill?.date)}
+                      </b>
                     </span>
                     <span>
                       Date :{" "}
                       <b className="text-gray-500">
-                        {billData?.date ||
-                          "..................................."}
+                        ...................................
                       </b>
                     </span>
                   </div>
                   <div className="flex justify-between mt-2">
                     <div className="flex flex-col">
-                      <span>પ્રતિ, {billData?.gaam} ગ્રામ પંચાયત,</span>
+                      <span>પ્રતિ, {metaInfo?.gaam} ગ્રામ પંચાયત,</span>
                       <span>સરપંચશ્રી/તલાટી કમ મંત્રીશ્રી</span>
                       <span>
-                        તા. {billData?.taluka}, જિ. {billData?.district}
+                        તા. {metaInfo?.taluka}, જિ. {metaInfo?.district}
                       </span>
                     </div>
 
@@ -551,6 +808,7 @@ function WaterBillView() {
                     </div>
                   </div>
                 </div>
+
                 {/* Table Section */}
                 <table
                   className="mt-2"
@@ -569,7 +827,7 @@ function WaterBillView() {
                       >
                         <span className="trans">
                           ખાસ પાણી નળ વેરા રજીસ્ટર કોમ્પ્યુટરાઇઝડ પ્રિન્ટ જોબ
-                          વર્કનું બિલ સને. {billData?.year}
+                          વર્કનું બિલ સને. {metaInfo?.year}
                         </span>
                       </th>
                     </tr>
@@ -586,52 +844,36 @@ function WaterBillView() {
                       </th>
                       <th
                         className="text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">તારીખ</span>
                       </th>
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">વિગત</span>
                       </th>
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">નળ</span>
                       </th>
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">ભાવ</span>
                       </th>
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "1px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "1px", textAlign: "center" }}
                       >
                         <span className="trans">રૂપિયા</span>
                       </th>
                     </tr>
                     <tr>
-                      {/* Index row */}
                       {Array.from({ length: 6 }).map((_, index) => (
                         <th
                           className="text-xs font-light text-gray-600 text-center"
@@ -644,7 +886,6 @@ function WaterBillView() {
                     </tr>
                   </thead>
                   <tbody>
-                    {/* Bill record row */}
                     <tr>
                       <td
                         className="text-sm font-medium text-gray-900 text-center"
@@ -658,13 +899,10 @@ function WaterBillView() {
                       </td>
                       <td
                         className="text-sm text-gray-800 text-center"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans" style={{ textWrap: "nowrap" }}>
-                          {billData?.date}
+                          {formatDateForDisplay(activeBill?.date)}
                         </span>
                       </td>
                       <td
@@ -676,7 +914,7 @@ function WaterBillView() {
                         }}
                       >
                         <span className="trans">
-                          {billData?.gaam} ગામનું વર્ષ:- {billData.year} નું ખાસ
+                          {metaInfo?.gaam} ગામનું વર્ષ:- {metaInfo.year} નું ખાસ
                           પાણી નળ વેરા રજીસ્ટર કોમ્પ્યુટરાઈઝડ પ્રિન્ટ સાથે
                           સ્પાઇરલ બાઈન્ડિંગ સાથે ડેટાએન્ટ્રી જોબવર્ક/મજુરીથી
                           કમ્પલેટ અદ્યતન બનાવેલ
@@ -684,30 +922,23 @@ function WaterBillView() {
                       </td>
                       <td
                         className="text-sm text-gray-800 text-center"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
-                        <span className="trans">{billData?.houseCount}</span>
+                        <span className="trans">{activeBill?.houseCount}</span>
                       </td>
                       <td
                         className="text-sm text-gray-800 text-center"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
-                        <span className="trans">₹{billData?.price}/-</span>
+                        <span className="trans">₹{activeBill?.price}/-</span>
                       </td>
                       <td
                         className="text-sm text-gray-800 text-center"
                         style={{ padding: "5px" }}
                       >
-                        <span className="trans">{totalAmount}</span>
+                        <span className="trans">{activeBillTotal}</span>
                       </td>
                     </tr>
-                    {/* Total row */}
                     <tr>
                       <td
                         className="text-sm text-gray-600 pr-4 font-bold"
@@ -718,7 +949,8 @@ function WaterBillView() {
                           શબ્દોમાં અંકે રૂપિયા{" "}
                           <span className="text-gray-700">
                             {numberToGujaratiWords(
-                              billData?.houseCount * billData?.price,
+                              (Number(activeBill?.houseCount) || 0) *
+                                (Number(activeBill?.price) || 0),
                             )}
                           </span>{" "}
                           /-
@@ -728,7 +960,7 @@ function WaterBillView() {
                         className="text-sm text-gray-600 text-center font-bold"
                         style={{ padding: "5px" }}
                       >
-                        <span className="trans">{totalAmount}</span>
+                        <span className="trans">{activeBillTotal}</span>
                       </td>
                     </tr>
                   </tbody>
@@ -778,7 +1010,7 @@ function WaterBillView() {
               </div>
             </div>
 
-            {/* Header Section */}
+            {/* ================= SINGLE QUOTATION (WITH LETTER PAD) ================= */}
             <h1 className="text-3xl font-bold text-center mb-6 mt-8 text-gray-800">
               Quotation
             </h1>
@@ -787,7 +1019,6 @@ function WaterBillView() {
               by - A.F. Infosys
             </h2>
 
-            {/* Download PDF button */}
             <div className="flex justify-center p-4 mb-8">
               <button
                 onClick={handleDownloadPdf2}
@@ -796,8 +1027,6 @@ function WaterBillView() {
                 Download PDF
               </button>
             </div>
-
-            {/* Report - 2 */}
 
             <div
               className="flex justify-start md:justify-center"
@@ -853,13 +1082,8 @@ function WaterBillView() {
                   </div>
                 </div>
 
-                {/* Business Name and Logo */}
                 <div id="title">
                   <div>
-                    <h2 className="text-5xl text-center font-extrabold mt-4">
-                      {/* A.F. Infosys */}
-                    </h2>
-
                     <p className="trans">
                       ગ્રામપંચાયત રેવન્યુ(જમાબંધી) વાર્ષીક હિસાબ, આકાણીસર્વે,
                       કરવેરા રજીસ્ટર, રોજમેળ, ગ્રામસુવિધા પોર્ટલ તથા ઓનલાઈન /
@@ -875,7 +1099,7 @@ function WaterBillView() {
 
                   <img src={LOGOpng} alt="Logo" />
                 </div>
-                {/* Check info */}
+
                 <div className="w-full flex justify-center">
                   <span
                     className="text-xs text-center"
@@ -889,40 +1113,40 @@ function WaterBillView() {
                   </span>
                 </div>
                 <br />
-                {/* Invoice Details */}
+
                 <div
                   className="flex flex-col w-full p-2"
-                  style={{
-                    paddingInline: "20px",
-                  }}
+                  style={{ paddingInline: "20px" }}
                 >
                   <div className="flex justify-between">
                     <span>
                       Quotation No.{" "}
-                      <b className="text-red-700">{billData.invoiceNo}</b>
+                      <b className="text-red-700">
+                        {quotationBill?.invoiceNo}-NR-
+                        {formatInvoiceDateSuffix(quotationBill?.date)}
+                      </b>
                     </span>
-                    {/* <span>
-                  Date <b className="text-gray-500">{billData.year}</b>
-                </span> */}
                   </div>
                   <div className="flex justify-between mt-2">
                     <div className="flex flex-col">
-                      <span>પ્રતિ, {billData?.gaam} ગ્રામ પંચાયત,</span>
+                      <span>પ્રતિ, {metaInfo?.gaam} ગ્રામ પંચાયત,</span>
                       <span>સરપંચશ્રી/તલાટી કમ મંત્રીશ્રી</span>
                       <span>
-                        તા. {billData?.taluka}, જિ. {billData?.district}
+                        તા. {metaInfo?.taluka}, જિ. {metaInfo?.district}
                       </span>
                     </div>
 
                     <div className="flex flex-col pt-2">
                       <span className="font-semibold">
-                        Date: {billData?.date || "///"}
+                        Date:{" "}
+                        {quotationBill?.date
+                          ? formatDateForDisplay(quotationBill?.date)
+                          : "///"}
                       </span>
-                      {/* <span className="font-semibold"></span> */}
                     </div>
                   </div>
                 </div>
-                {/* Table Section */}
+
                 <table
                   className="mt-2"
                   style={{
@@ -940,7 +1164,7 @@ function WaterBillView() {
                       >
                         <span className="trans">
                           આકારણી રજીસ્ટર કોમ્પ્યુટરાઇઝડ પ્રિન્ટ જોબ વર્કનું બિલ
-                          સને. {billData?.year}
+                          સને. {metaInfo?.year}
                         </span>
                       </th>
                     </tr>
@@ -955,23 +1179,15 @@ function WaterBillView() {
                       >
                         <span className="trans">ક્રમ</span>
                       </th>
-
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">વિગત</span>
                       </th>
-
                       <th
                         className="text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "3px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "3px", textAlign: "center" }}
                       >
                         <span className="trans" style={{ textWrap: "wrap" }}>
                           ભાવ{" "}
@@ -980,7 +1196,6 @@ function WaterBillView() {
                       </th>
                     </tr>
                     <tr>
-                      {/* Index row */}
                       {Array.from({ length: 3 }).map((_, index) => (
                         <th
                           className="text-xs font-light text-gray-600 text-center"
@@ -993,7 +1208,6 @@ function WaterBillView() {
                     </tr>
                   </thead>
                   <tbody>
-                    {/* Bill record row */}
                     <tr>
                       <td
                         className="text-sm font-medium text-gray-900 text-center"
@@ -1005,7 +1219,6 @@ function WaterBillView() {
                       >
                         <span className="trans">1</span>
                       </td>
-
                       <td
                         className="text-sm text-gray-800 text-center"
                         style={{
@@ -1015,27 +1228,22 @@ function WaterBillView() {
                         }}
                       >
                         <span className="trans">
-                          {billData?.gaam} ગામનું વર્ષ:- {billData.year} નું ખાસ
+                          {metaInfo?.gaam} ગામનું વર્ષ:- {metaInfo.year} નું ખાસ
                           પાણી નળ વેરા રજીસ્ટર કોમ્પ્યુટરાઈઝડ પ્રિન્ટ સાથે
                           સ્પાઇરલ બાઈન્ડિંગ સાથે ડેટાએન્ટ્રી જોબવર્ક/મજુરીથી
                           કમ્પલેટ અદ્યતન બનાવેલ
                         </span>
                       </td>
-
                       <td
                         className="text-sm text-gray-800 text-center"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
-                        <span className="trans">₹{billData?.price}/-</span>
+                        <span className="trans">₹{quotationBill?.price}/-</span>
                       </td>
                     </tr>
                   </tbody>
                 </table>
 
-                {/* Footer Section */}
                 <div
                   className="w-full mt-2"
                   style={{
@@ -1081,21 +1289,21 @@ function WaterBillView() {
           </>
         ) : (
           <>
-            {/* Header Section */}
-            <h1 className="text-3xl font-bold text-center mb-6 mt-8 text-gray-800">
-              Bill/Invoice
+            {/* ================= WITHOUT LETTER PAD VIEWS ================= */}
+            <h1 className="text-3xl font-bold text-center mb-2 mt-4 text-gray-800">
+              Bill/Invoice (#{activeBillIndex + 1} of {bills.length})
             </h1>
             <h2 className="text-xl text-center text-gray-600">Owner & Sales</h2>
             <h2 className="text-xl text-center text-gray-600">
               by - A.F. Infosys
             </h2>
-            {/* Download PDF button */}
-            <div className="flex justify-center p-4 mb-8">
+
+            <div className="flex justify-center p-4 mb-6">
               <button
                 onClick={handleDownloadPdf3}
                 className="px-6 py-2 bg-purple-600 text-white font-semibold rounded-full shadow-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
               >
-                Download Bill PDF
+                Download Bill #{activeBillIndex + 1} PDF
                 <br />
                 (without letterPad)
               </button>
@@ -1128,7 +1336,7 @@ function WaterBillView() {
               </div>
             </div>
 
-            {/* Report - 1 */}
+            {/* Report - 3 (Selected Water Bill Without Letter Pad) */}
             <div
               className="flex justify-start md:justify-center"
               style={{
@@ -1152,12 +1360,9 @@ function WaterBillView() {
                   paddingTop: `${margins.letterA}px`,
                 }}
               >
-                {/* Invoice Details */}
                 <div
                   className="flex flex-col w-full p-2"
-                  style={{
-                    paddingInline: "20px",
-                  }}
+                  style={{ paddingInline: "20px" }}
                 >
                   <div className="w-full flex justify-center">
                     <span
@@ -1176,19 +1381,19 @@ function WaterBillView() {
                   <div className="flex justify-between">
                     <span>
                       Invoice No.{" "}
-                      <b className="text-red-700">{billData.invoiceNo}</b>
+                      <b className="text-red-700">
+                        {activeBill?.invoiceNo}-NR-
+                        {formatInvoiceDateSuffix(activeBill?.date)}
+                      </b>
                     </span>
-                    <span>
-                      Date : ...................................
-                      {/* <b className="text-gray-500">{billData.year}</b> */}
-                    </span>
+                    <span>Date : ...................................</span>
                   </div>
                   <div className="flex justify-between mt-2">
                     <div className="flex flex-col">
-                      <span>પ્રતિ, {billData?.gaam} ગ્રામ પંચાયત,</span>
+                      <span>પ્રતિ, {metaInfo?.gaam} ગ્રામ પંચાયત,</span>
                       <span>સરપંચશ્રી/તલાટી કમ મંત્રીશ્રી</span>
                       <span>
-                        તા. {billData?.taluka}, જિ. {billData?.district}
+                        તા. {metaInfo?.taluka}, જિ. {metaInfo?.district}
                       </span>
                     </div>
 
@@ -1198,7 +1403,7 @@ function WaterBillView() {
                     </div>
                   </div>
                 </div>
-                {/* Table Section */}
+
                 <table
                   className="mt-2"
                   style={{
@@ -1215,8 +1420,8 @@ function WaterBillView() {
                         style={{ textAlign: "center", padding: "7px" }}
                       >
                         <span className="trans">
-                          આકારણી રજીસ્ટર કોમ્પ્યુટરાઇઝડ પ્રિન્ટ જોબ વર્કનું બિલ
-                          સને. {billData?.year}
+                          ખાસ પાણી નળ વેરા રજીસ્ટર કોમ્પ્યુટરાઇઝડ પ્રિન્ટ જોબ
+                          વર્કનું બિલ સને. {metaInfo?.year}
                         </span>
                       </th>
                     </tr>
@@ -1233,52 +1438,36 @@ function WaterBillView() {
                       </th>
                       <th
                         className="text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">તારીખ</span>
                       </th>
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">વિગત</span>
                       </th>
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">નળ</span>
                       </th>
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">ભાવ</span>
                       </th>
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "1px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "1px", textAlign: "center" }}
                       >
                         <span className="trans">રૂપિયા</span>
                       </th>
                     </tr>
                     <tr>
-                      {/* Index row */}
                       {Array.from({ length: 6 }).map((_, index) => (
                         <th
                           className="text-xs font-light text-gray-600 text-center"
@@ -1291,7 +1480,6 @@ function WaterBillView() {
                     </tr>
                   </thead>
                   <tbody>
-                    {/* Bill record row */}
                     <tr>
                       <td
                         className="text-sm font-medium text-gray-900 text-center"
@@ -1305,13 +1493,10 @@ function WaterBillView() {
                       </td>
                       <td
                         className="text-sm text-gray-800 text-center"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans" style={{ textWrap: "nowrap" }}>
-                          {billData?.date}
+                          {formatDateForDisplay(activeBill?.date)}
                         </span>
                       </td>
                       <td
@@ -1323,7 +1508,7 @@ function WaterBillView() {
                         }}
                       >
                         <span className="trans">
-                          {billData?.gaam} ગામનું વર્ષ:- {billData.year} નું ખાસ
+                          {metaInfo?.gaam} ગામનું વર્ષ:- {metaInfo.year} નું ખાસ
                           પાણી નળ વેરા રજીસ્ટર કોમ્પ્યુટરાઈઝડ પ્રિન્ટ સાથે
                           સ્પાઇરલ બાઈન્ડિંગ સાથે ડેટાએન્ટ્રી જોબવર્ક/મજુરીથી
                           કમ્પલેટ અદ્યતન બનાવેલ
@@ -1331,30 +1516,23 @@ function WaterBillView() {
                       </td>
                       <td
                         className="text-sm text-gray-800 text-center"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
-                        <span className="trans">{billData?.houseCount}</span>
+                        <span className="trans">{activeBill?.houseCount}</span>
                       </td>
                       <td
                         className="text-sm text-gray-800 text-center"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
-                        <span className="trans">₹{billData?.price}/-</span>
+                        <span className="trans">₹{activeBill?.price}/-</span>
                       </td>
                       <td
                         className="text-sm text-gray-800 text-center"
                         style={{ padding: "5px" }}
                       >
-                        <span className="trans">{totalAmount}</span>
+                        <span className="trans">{activeBillTotal}</span>
                       </td>
                     </tr>
-                    {/* Total row */}
                     <tr>
                       <td
                         className="text-sm text-gray-600 pr-4 font-bold"
@@ -1365,7 +1543,8 @@ function WaterBillView() {
                           શબ્દોમાં અંકે રૂપિયા{" "}
                           <span className="text-gray-700">
                             {numberToGujaratiWords(
-                              billData?.houseCount * billData?.price,
+                              (Number(activeBill?.houseCount) || 0) *
+                                (Number(activeBill?.price) || 0),
                             )}
                           </span>{" "}
                           /-
@@ -1375,13 +1554,12 @@ function WaterBillView() {
                         className="text-sm text-gray-600 text-center font-bold"
                         style={{ padding: "5px" }}
                       >
-                        <span className="trans">{totalAmount}</span>
+                        <span className="trans">{activeBillTotal}</span>
                       </td>
                     </tr>
                   </tbody>
                 </table>
 
-                {/* Footer Section */}
                 <div
                   className="w-full mt-2"
                   style={{
@@ -1403,9 +1581,7 @@ function WaterBillView() {
               </div>
             </div>
 
-            {/* Download PDF button */}
-
-            {/* Header Section */}
+            {/* ================= SINGLE QUOTATION (WITHOUT LETTER PAD) ================= */}
             <h1 className="text-3xl font-bold text-center mb-6 mt-8 text-gray-800">
               Quotation
             </h1>
@@ -1452,8 +1628,6 @@ function WaterBillView() {
               </div>
             </div>
 
-            {/* Report - 4 */}
-
             <div
               className="flex justify-start md:justify-center"
               style={{
@@ -1477,7 +1651,6 @@ function WaterBillView() {
                   paddingTop: `${margins.letterB}px`,
                 }}
               >
-                {/* Check info */}
                 <div className="w-full flex justify-center">
                   <span
                     className="text-xs text-center"
@@ -1491,40 +1664,40 @@ function WaterBillView() {
                   </span>
                 </div>
                 <br />
-                {/* Invoice Details */}
+
                 <div
                   className="flex flex-col w-full p-2"
-                  style={{
-                    paddingInline: "20px",
-                  }}
+                  style={{ paddingInline: "20px" }}
                 >
                   <div className="flex justify-between">
                     <span>
                       Quotation No.{" "}
-                      <b className="text-red-700">{billData.invoiceNo}</b>
+                      <b className="text-red-700">
+                        {quotationBill?.invoiceNo}-NR-
+                        {formatInvoiceDateSuffix(quotationBill?.date)}
+                      </b>
                     </span>
-                    {/* <span>
-                  Date <b className="text-gray-500">{billData.year}</b>
-                </span> */}
                   </div>
                   <div className="flex justify-between mt-2">
                     <div className="flex flex-col">
-                      <span>પ્રતિ, {billData?.gaam} ગ્રામ પંચાયત,</span>
+                      <span>પ્રતિ, {metaInfo?.gaam} ગ્રામ પંચાયત,</span>
                       <span>સરપંચશ્રી/તલાટી કમ મંત્રીશ્રી</span>
                       <span>
-                        તા. {billData?.taluka}, જિ. {billData?.district}
+                        તા. {metaInfo?.taluka}, જિ. {metaInfo?.district}
                       </span>
                     </div>
 
                     <div className="flex flex-col pt-2">
                       <span className="font-semibold">
-                        Date: {billData?.date || "///"}
+                        Date:{" "}
+                        {quotationBill?.date
+                          ? formatDateForDisplay(quotationBill?.date)
+                          : "///"}
                       </span>
-                      {/* <span className="font-semibold"></span> */}
                     </div>
                   </div>
                 </div>
-                {/* Table Section */}
+
                 <table
                   className="mt-2"
                   style={{
@@ -1542,7 +1715,7 @@ function WaterBillView() {
                       >
                         <span className="trans">
                           આકારણી રજીસ્ટર કોમ્પ્યુટરાઇઝડ પ્રિન્ટ જોબ વર્કનું બિલ
-                          સને. {billData?.year}
+                          સને. {metaInfo?.year}
                         </span>
                       </th>
                     </tr>
@@ -1557,23 +1730,15 @@ function WaterBillView() {
                       >
                         <span className="trans">ક્રમ</span>
                       </th>
-
                       <th
                         className="px-2 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
                         <span className="trans">વિગત</span>
                       </th>
-
                       <th
                         className="text-xs font-medium text-gray-500 uppercase tracking-wider"
-                        style={{
-                          padding: "3px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "3px", textAlign: "center" }}
                       >
                         <span className="trans" style={{ textWrap: "wrap" }}>
                           ભાવ{" "}
@@ -1582,7 +1747,6 @@ function WaterBillView() {
                       </th>
                     </tr>
                     <tr>
-                      {/* Index row */}
                       {Array.from({ length: 3 }).map((_, index) => (
                         <th
                           className="text-xs font-light text-gray-600 text-center"
@@ -1595,7 +1759,6 @@ function WaterBillView() {
                     </tr>
                   </thead>
                   <tbody>
-                    {/* Bill record row */}
                     <tr>
                       <td
                         className="text-sm font-medium text-gray-900 text-center"
@@ -1607,7 +1770,6 @@ function WaterBillView() {
                       >
                         <span className="trans">1</span>
                       </td>
-
                       <td
                         className="text-sm text-gray-800 text-center"
                         style={{
@@ -1617,27 +1779,22 @@ function WaterBillView() {
                         }}
                       >
                         <span className="trans">
-                          {billData?.gaam} ગામનું વર્ષ:- {billData.year} નું ખાસ
+                          {metaInfo?.gaam} ગામનું વર્ષ:- {metaInfo.year} નું ખાસ
                           પાણી નળ વેરા રજીસ્ટર કોમ્પ્યુટરાઈઝડ પ્રિન્ટ સાથે
                           સ્પાઇરલ બાઈન્ડિંગ સાથે ડેટાએન્ટ્રી જોબવર્ક/મજુરીથી
                           કમ્પલેટ અદ્યતન બનાવેલ
                         </span>
                       </td>
-
                       <td
                         className="text-sm text-gray-800 text-center"
-                        style={{
-                          padding: "5px",
-                          textAlign: "center",
-                        }}
+                        style={{ padding: "5px", textAlign: "center" }}
                       >
-                        <span className="trans">₹{billData?.price}/-</span>
+                        <span className="trans">₹{quotationBill?.price}/-</span>
                       </td>
                     </tr>
                   </tbody>
                 </table>
 
-                {/* Footer Section */}
                 <div
                   className="w-full mt-2"
                   style={{
@@ -1665,5 +1822,4 @@ function WaterBillView() {
   );
 }
 
-// Export the App component as default
 export default WaterBillView;

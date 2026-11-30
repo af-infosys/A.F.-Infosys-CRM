@@ -68,8 +68,8 @@ function formatDate(dateString) {
   return `${day}/${month}/${year}`;
 }
 
-// Helper: Saare works ("Index" sheet) ke legacy + multiple bills me se saare used invoice numbers aur max nikalega
-const getAllUsedInvoiceData = async (excludeWorkId = null) => {
+// Helper: Mode ("akarni" vs "water") પ્રમાણે સાચા પ્રોજેક્ટ્સમાંથી used invoice numbers અને max શોધશે
+const getAllUsedInvoiceData = async (excludeWorkId = null, mode = "akarni") => {
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId: SPREADSHEET_ID,
     range: "Index!A2:Z",
@@ -79,44 +79,65 @@ const getAllUsedInvoiceData = async (excludeWorkId = null) => {
   const usedSet = new Set();
   let maxInvoiceNo = 0;
 
+  const trackNumber = (val) => {
+    const num = Number(val) || 0;
+    if (num > 0) {
+      usedSet.add(num);
+      if (num > maxInvoiceNo) maxInvoiceNo = num;
+    }
+  };
+
   rows.forEach((row) => {
     const rowWorkId = String(row[0] || "").trim();
     if (excludeWorkId && rowWorkId === String(excludeWorkId).trim()) {
-      return; // Current work ke purane bills ko exclude karein jab update check ho
+      return;
     }
 
     if (!row[2]) return;
     try {
-      const rowDetails = JSON.parse(row[2]);
+      const spot = JSON.parse(row[1] || "{}");
+      const rowDetails = JSON.parse(row[2] || "{}");
+      const rowType = (spot?.type || "").trim().toLowerCase();
 
-      // 1. Legacy single invoiceNo check
-      const legacyNo = Number(rowDetails?.invoiceNo) || 0;
-      if (legacyNo > 0) {
-        usedSet.add(legacyNo);
-        if (legacyNo > maxInvoiceNo) maxInvoiceNo = legacyNo;
-      }
-
-      // 2. Multiple bills array check
-      if (Array.isArray(rowDetails?.bills)) {
-        rowDetails.bills.forEach((b) => {
-          const bNo = Number(b?.invoiceNo) || 0;
-          if (bNo > 0) {
-            usedSet.add(bNo);
-            if (bNo > maxInvoiceNo) maxInvoiceNo = bNo;
+      if (mode === "water") {
+        // Water/Nal sequence: tapregi projects + akarni projects' waterBills
+        if (rowType === "tapregi") {
+          trackNumber(rowDetails?.invoiceNo);
+          if (Array.isArray(rowDetails?.bills)) {
+            rowDetails.bills.forEach((b) => trackNumber(b?.invoiceNo));
           }
-        });
+          if (Array.isArray(rowDetails?.waterBills)) {
+            rowDetails.waterBills.forEach((b) => trackNumber(b?.invoiceNo));
+          }
+        } else {
+          trackNumber(rowDetails?.waterInvoiceNo);
+          if (Array.isArray(rowDetails?.waterBills)) {
+            rowDetails.waterBills.forEach((b) => trackNumber(b?.invoiceNo));
+          }
+        }
+      } else {
+        // Akarni sequence: only non-tapregi (akarni) projects' main bills
+        if (rowType !== "tapregi") {
+          trackNumber(rowDetails?.invoiceNo);
+          if (Array.isArray(rowDetails?.bills)) {
+            rowDetails.bills.forEach((b) => trackNumber(b?.invoiceNo));
+          }
+        }
       }
     } catch {
-      // Non-JSON ya empty cell ko safely skip karein
+      // Skip malformed rows safely
     }
   });
 
   return { usedSet, maxInvoiceNo };
 };
 
-// Helper: Guaranteed unique next invoice number generator
-const getNextInvoiceNumber = async (extraUsedSet = new Set()) => {
-  const { usedSet, maxInvoiceNo } = await getAllUsedInvoiceData();
+// Helper: Guaranteed unique next invoice number generator for given mode
+const getNextInvoiceNumber = async (
+  extraUsedSet = new Set(),
+  mode = "akarni",
+) => {
+  const { usedSet, maxInvoiceNo } = await getAllUsedInvoiceData(null, mode);
   let candidate = maxInvoiceNo + 1;
   while (usedSet.has(candidate) || extraUsedSet.has(candidate)) {
     candidate += 1;
@@ -127,6 +148,10 @@ const getNextInvoiceNumber = async (extraUsedSet = new Set()) => {
 export const getBillDetails = async (req, res) => {
   try {
     const workId = req.params.id;
+    const isWaterMode =
+      (req.query?.type || "").trim().toLowerCase() === "water";
+    const mode = isWaterMode ? "water" : "akarni";
+
     const totalHouses = await getHouseCount(workId);
     const work = await sheet.findById(SPREADSHEET_ID, "Index", workId);
 
@@ -136,14 +161,27 @@ export const getBillDetails = async (req, res) => {
 
     const spot = JSON.parse(work[1] || "{}");
     const details = JSON.parse(work[2] || "{}");
-    const defaultRate =
-      Number(details?.price) || Number(details?.surveyHouseRate) || 0;
+    const projectType = (spot?.type || "").trim().toLowerCase();
+
+    // Determine which storage keys to read based on mode & projectType
+    const useSeparateWaterKey = isWaterMode && projectType !== "tapregi";
+
+    const rawBillsList = useSeparateWaterKey
+      ? details?.waterBills
+      : details?.bills;
+
+    const defaultRate = useSeparateWaterKey
+      ? Number(details?.waterPrice) ||
+        Number(details?.price) ||
+        Number(details?.surveyHouseRate) ||
+        0
+      : Number(details?.price) || Number(details?.surveyHouseRate) || 0;
 
     let bills = [];
 
-    if (Array.isArray(details?.bills) && details.bills.length > 0) {
-      bills = details.bills.map((b, idx) => ({
-        id: b.id || `bill_${workId}_${idx + 1}`,
+    if (Array.isArray(rawBillsList) && rawBillsList.length > 0) {
+      bills = rawBillsList.map((b, idx) => ({
+        id: b.id || `bill_${mode}_${workId}_${idx + 1}`,
         invoiceNo: Number(b.invoiceNo) || 0,
         date: b.date || "",
         houseCount: Number(b.houseCount) ?? 0,
@@ -151,29 +189,45 @@ export const getBillDetails = async (req, res) => {
         description: b.description || "",
       }));
     } else {
-      // Backward compatibility: legacy single bill ya brand-new bill
+      const legacyInvoice = useSeparateWaterKey
+        ? Number(details?.waterInvoiceNo)
+        : Number(details?.invoiceNo);
+
       const invoiceNo =
-        Number(details?.invoiceNo) > 0
-          ? Number(details.invoiceNo)
-          : await getNextInvoiceNumber();
+        legacyInvoice > 0
+          ? legacyInvoice
+          : await getNextInvoiceNumber(new Set(), mode);
+
+      const legacyDate = useSeparateWaterKey
+        ? details?.waterBillDate || ""
+        : details?.billDate || "";
+
+      const legacyHouseCount = useSeparateWaterKey
+        ? details?.waterBillHouseCount
+        : details?.billHouseCount;
+
+      const legacyDesc = useSeparateWaterKey
+        ? details?.waterDescription || ""
+        : details?.description || "";
 
       bills = [
         {
-          id: `bill_${workId}_1`,
+          id: `bill_${mode}_${workId}_1`,
           invoiceNo,
-          date: details?.billDate || "",
+          date: legacyDate,
           houseCount:
-            details?.billHouseCount !== undefined
-              ? Number(details.billHouseCount)
+            legacyHouseCount !== undefined
+              ? Number(legacyHouseCount)
               : totalHouses,
           price: defaultRate,
-          description: details?.description || "",
+          description: legacyDesc,
         },
       ];
     }
 
     const nextInvoiceNo = await getNextInvoiceNumber(
       new Set(bills.map((b) => Number(b.invoiceNo))),
+      mode,
     );
 
     const bill = {
@@ -184,13 +238,11 @@ export const getBillDetails = async (req, res) => {
       totalHouses,
       nextInvoiceNo,
       bills,
-      // Single Quotation info (always 1 quotation per village)
       quotation: {
         quotationNo: bills[0]?.invoiceNo || 1,
-        date: details?.quotationDate || bills[0]?.date || "",
+        date: bills[0]?.date || "",
         price: bills[0]?.price || defaultRate,
       },
-      // Legacy top-level fallback fields
       invoiceNo: bills[0]?.invoiceNo,
       description: bills[0]?.description,
       price: bills[0]?.price,
@@ -208,22 +260,28 @@ export const getBillDetails = async (req, res) => {
 export const updateBillDetails = async (req, res) => {
   try {
     const { id } = req.params;
-    const work = await sheet.findById(SPREADSHEET_ID, "Index", id);
+    const isWaterMode =
+      (req.query?.type || req.body?.billType || "").trim().toLowerCase() ===
+      "water";
+    const mode = isWaterMode ? "water" : "akarni";
 
+    const work = await sheet.findById(SPREADSHEET_ID, "Index", id);
     if (!work) {
       return res.status(404).json({ error: "Work not found" });
     }
 
     const existingDetails = JSON.parse(work[2] || "{}");
     const spot = JSON.parse(work[1] || "{}");
+    const projectType = (spot?.type || "").trim().toLowerCase();
     const totalHouses = await getHouseCount(id);
 
-    // Accept either `bills` array (new multi-bill) or single bill fields (fallback)
+    const useSeparateWaterKey = isWaterMode && projectType !== "tapregi";
+
     let incomingBills = Array.isArray(req.body.bills)
       ? req.body.bills
       : [
           {
-            id: `bill_${id}_1`,
+            id: `bill_${mode}_${id}_1`,
             invoiceNo: req.body.invoiceNo,
             date: req.body.date,
             houseCount:
@@ -239,14 +297,13 @@ export const updateBillDetails = async (req, res) => {
       return res.status(400).json({ error: "ઓછામાં ઓછું એક બિલ જરૂરી છે." });
     }
 
-    // Fetch all used invoice numbers from OTHER works for strict uniqueness validation
+    // Validate against all other works in the SAME mode ("akarni" or "water")
     const { usedSet: otherWorksUsedSet, maxInvoiceNo } =
-      await getAllUsedInvoiceData(id);
+      await getAllUsedInvoiceData(id, mode);
 
     const currentWorkSeenSet = new Set();
     let runningMax = maxInvoiceNo;
 
-    // Track highest invoice number in incoming bills too so auto-assign never collides
     incomingBills.forEach((b) => {
       const n = Number(b?.invoiceNo) || 0;
       if (n > runningMax) runningMax = n;
@@ -259,7 +316,6 @@ export const updateBillDetails = async (req, res) => {
       let invNo = Number(item?.invoiceNo) || 0;
 
       if (invNo <= 0) {
-        // Auto-assign globally unique invoice number
         let candidate = runningMax + 1;
         while (
           otherWorksUsedSet.has(candidate) ||
@@ -270,10 +326,9 @@ export const updateBillDetails = async (req, res) => {
         invNo = candidate;
         runningMax = candidate;
       } else {
-        // Validate uniqueness against other villages AND other bills of this village
         if (otherWorksUsedSet.has(invNo)) {
           return res.status(400).json({
-            error: `Invoice No. ${invNo} પહેલેથી બીજા ગામના બિલમાં વપરાયેલ છે! કૃપા કરીને અલગ Invoice No. દાખલ કરો.`,
+            error: `Invoice No. ${invNo} પહેલેથી બીજા ગામના ${isWaterMode ? "નળ રજીસ્ટર" : "આકારણી"} બિલમાં વપરાયેલ છે! કૃપા કરીને અલગ Invoice No. દાખલ કરો.`,
           });
         }
         if (currentWorkSeenSet.has(invNo)) {
@@ -286,7 +341,7 @@ export const updateBillDetails = async (req, res) => {
       currentWorkSeenSet.add(invNo);
 
       sanitizedBills.push({
-        id: item?.id || `bill_${id}_${Date.now()}_${i + 1}`,
+        id: item?.id || `bill_${mode}_${id}_${Date.now()}_${i + 1}`,
         invoiceNo: invNo,
         date: item?.date || "",
         houseCount: Number(item?.houseCount) || 0,
@@ -297,20 +352,32 @@ export const updateBillDetails = async (req, res) => {
 
     const firstBill = sanitizedBills[0];
 
-    work[2] = JSON.stringify({
-      ...existingDetails,
-      bills: sanitizedBills,
-      // Keep primary fields synced for backward compatibility
-      invoiceNo: firstBill.invoiceNo,
-      description: firstBill.description,
-      price: firstBill.price,
-      billDate: firstBill.date,
-      billHouseCount: firstBill.houseCount,
-    });
+    if (useSeparateWaterKey) {
+      // Save Water Bills separately on Akarni project so Akarni bills stay untouched
+      work[2] = JSON.stringify({
+        ...existingDetails,
+        waterBills: sanitizedBills,
+        waterInvoiceNo: firstBill.invoiceNo,
+        waterDescription: firstBill.description,
+        waterPrice: firstBill.price,
+        waterBillDate: firstBill.date,
+        waterBillHouseCount: firstBill.houseCount,
+      });
+    } else {
+      work[2] = JSON.stringify({
+        ...existingDetails,
+        bills: sanitizedBills,
+        invoiceNo: firstBill.invoiceNo,
+        description: firstBill.description,
+        price: firstBill.price,
+        billDate: firstBill.date,
+        billHouseCount: firstBill.houseCount,
+      });
+    }
 
     await sheet.update(SPREADSHEET_ID, "Index", id, work);
 
-    const nextInvoiceNo = await getNextInvoiceNumber(currentWorkSeenSet);
+    const nextInvoiceNo = await getNextInvoiceNumber(currentWorkSeenSet, mode);
 
     const bill = {
       gaam: spot?.gaam || "",
@@ -322,7 +389,7 @@ export const updateBillDetails = async (req, res) => {
       bills: sanitizedBills,
       quotation: {
         quotationNo: firstBill.invoiceNo,
-        date: existingDetails?.quotationDate || firstBill.date,
+        date: firstBill.date,
         price: firstBill.price,
       },
       invoiceNo: firstBill.invoiceNo,
