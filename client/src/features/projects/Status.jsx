@@ -554,16 +554,19 @@ export default function UpdateStatus() {
 
         switch (project?.other?.status) {
           case "completed":
-            navigation("/projects/final");
+            navigation("/projects/update?status=completed");
             break;
-          case "cancelled":
-            navigation("/projects/cancled");
+          case "canceled":
+            navigation("/projects/update?status=canceled");
             break;
-          case "working":
-            navigation("/projects/current");
+          case "current":
+            navigation("/projects/update?status=current");
+            break;
+          case "final":
+            navigation("/projects/update?status=final");
             break;
           default:
-            navigation("/projects/first");
+            navigation("/projects/update");
             break;
         }
       }

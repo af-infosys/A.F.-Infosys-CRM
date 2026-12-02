@@ -12,13 +12,12 @@ import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 
-import TaxIndex from "../../components/conver/TaxIndex";
-
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 // import Blank9D from "../../components/Blank9D";
 import WaterTaxIndexRaw from "../../components/conver/WaterTaxIndexRaw";
 import WaterBlank9D from "../../components/WaterBlank9D";
+import WaterTaxIndex from "../../components/conver/WaterTaxIndex";
 
 const WaterTaxRegister = () => {
   const [count, setCount] = useState(5);
@@ -1208,7 +1207,7 @@ const WaterTaxRegister = () => {
                 }}
               >
                 {project?.other?.status === "completed" ? (
-                  <TaxIndex
+                  <WaterTaxIndex
                     part={item.bundle}
                     project={project}
                     totalHoouse={processedRecords?.length}
@@ -1350,7 +1349,7 @@ const WaterTaxRegister = () => {
                     </tr>
 
                     <tr>
-                      {Array.from({ length: 11 }).map((_, index) => (
+                      {Array.from({ length: 12 }).map((_, index) => (
                         <th
                           className="text-xs font-medium uppercase tracking-wider"
                           style={{
