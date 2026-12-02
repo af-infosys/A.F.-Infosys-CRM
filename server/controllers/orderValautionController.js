@@ -461,14 +461,12 @@ export const addDetails = async (req, res) => {
 
     if (!works) return res.status(404).json({ error: "Work not found" });
 
-    // Save details in MongoDB
-
     works[1] = JSON.stringify(
       {
+        ...JSON.parse(works[1] || "{}"),
         gaam: req.body.details?.gaam,
         taluka: req.body.details?.taluka,
         district: req.body.details?.district,
-        type: req.body.spot?.type,
       } || {},
     );
 
