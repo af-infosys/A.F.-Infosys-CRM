@@ -999,15 +999,15 @@ const SurvayReport = () => {
           final.push({ type: "tharav", name: "committee" });
         }
 
-        pagesForThisBundle.forEach((records) => {
-          final.push({
-            type: "page",
-            bundle,
-            pageIndex: globalPageNumber - 1,
-            pageRecords: records,
-          });
-          globalPageNumber++;
-        });
+        // pagesForThisBundle.forEach((records) => {
+        //   final.push({
+        //     type: "page",
+        //     bundle,
+        //     pageIndex: globalPageNumber - 1,
+        //     pageRecords: records,
+        //   });
+        //   globalPageNumber++;
+        // });
       }
 
       if (isRaw) {

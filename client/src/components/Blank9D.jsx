@@ -112,9 +112,12 @@ const Blank9D = ({ item, id, project }) => {
                 <span className="formatting">સામાન્ય પાણી વેરો</span>
               </th>
 
-              <th className="th" colSpan="3" style={{ minWidth: "130px" }}>
-                <span className="formatting">ખાસ પાણી નળ વેરો</span>
-              </th>
+              {(project?.details?.seperateWaterRegister === true ||
+                project?.details?.seperateWaterRegister === "true") && (
+                <th className="th" colSpan="3" style={{ minWidth: "130px" }}>
+                  <span className="formatting">ખાસ પાણી નળ વેરો</span>
+                </th>
+              )}
 
               <th className="th" colSpan="3" style={{ minWidth: "130px" }}>
                 <span className="formatting">દિવાબતી લાઈટ વેરો</span>
@@ -136,7 +139,13 @@ const Blank9D = ({ item, id, project }) => {
             </tr>
 
             <tr>
-              {Array.from({ length: 6 }).map((_, index) => (
+              {Array.from({
+                length:
+                  project?.details?.seperateWaterRegister === true ||
+                  project?.details?.seperateWaterRegister === "true"
+                    ? 6
+                    : 5,
+              }).map((_, index) => (
                 <>
                   <th className="th">
                     <span className="formatting">પા.બા</span>
@@ -155,7 +164,13 @@ const Blank9D = ({ item, id, project }) => {
             {/* Index Start */}
             <tr>
               {/* 1 to 18 th for index */}
-              {Array.from({ length: 26 }).map((_, index) => (
+              {Array.from({
+                length:
+                  project?.details?.seperateWaterRegister === true ||
+                  project?.details?.seperateWaterRegister === "true"
+                    ? 26
+                    : 23,
+              }).map((_, index) => (
                 <th
                   className="text-xs font-medium text-gray-500 uppercase tracking-wider"
                   style={{
@@ -174,7 +189,13 @@ const Blank9D = ({ item, id, project }) => {
 
           {/* Table Rows using Divs */}
 
-          {Array.from({ length: 6 }).map((record, index) => {
+          {Array.from({
+            length:
+              project?.details?.seperateWaterRegister === true ||
+              project?.details?.seperateWaterRegister === "true"
+                ? 6
+                : 5,
+          }).map((record, index) => {
             return (
               <tbody>
                 <tr key={index} style={{ maxHeight: "3px" }}>
@@ -313,35 +334,40 @@ const Blank9D = ({ item, id, project }) => {
                   </td>
 
                   {/* ખાસ પાણી નળ વેરો */}
-                  <td
-                    className="td"
-                    style={{ textAlign: "right", minWidth: "40px" }}
-                  >
-                    <span
-                      className="formatting"
-                      style={{ textWrap: "nowrap" }}
-                    ></span>
-                  </td>
+                  {(project?.details?.seperateWaterRegister === true ||
+                    project?.details?.seperateWaterRegister === "true") && (
+                    <>
+                      <td
+                        className="td"
+                        style={{ textAlign: "right", minWidth: "40px" }}
+                      >
+                        <span
+                          className="formatting"
+                          style={{ textWrap: "nowrap" }}
+                        ></span>
+                      </td>
 
-                  <td
-                    className="td"
-                    style={{ textAlign: "right", minWidth: "40px" }}
-                  >
-                    <span
-                      className="formatting"
-                      style={{ textWrap: "nowrap" }}
-                    ></span>
-                  </td>
+                      <td
+                        className="td"
+                        style={{ textAlign: "right", minWidth: "40px" }}
+                      >
+                        <span
+                          className="formatting"
+                          style={{ textWrap: "nowrap" }}
+                        ></span>
+                      </td>
 
-                  <td
-                    className="td"
-                    style={{ textAlign: "right", minWidth: "40px" }}
-                  >
-                    <span
-                      className="formatting"
-                      style={{ textWrap: "nowrap" }}
-                    ></span>
-                  </td>
+                      <td
+                        className="td"
+                        style={{ textAlign: "right", minWidth: "40px" }}
+                      >
+                        <span
+                          className="formatting"
+                          style={{ textWrap: "nowrap" }}
+                        ></span>
+                      </td>
+                    </>
+                  )}
 
                   {/* દિવાબતી લાઈટ વેરો */}
                   <td
@@ -478,17 +504,22 @@ const Blank9D = ({ item, id, project }) => {
                   </td>
 
                   {/* ખાસ પાણી નળ વેરો */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                  {(project?.details?.seperateWaterRegister === true ||
+                    project?.details?.seperateWaterRegister === "true") && (
+                    <>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
 
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
 
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
+                    </>
+                  )}
 
                   {/* દિવાબતી લાઈટ વેરો */}
                   <td className="td" style={{ textAlign: "right" }}>
@@ -571,17 +602,22 @@ const Blank9D = ({ item, id, project }) => {
                   </td>
 
                   {/* ખાસ પાણી નળ વેરો */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                  {(project?.details?.seperateWaterRegister === true ||
+                    project?.details?.seperateWaterRegister === "true") && (
+                    <>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
 
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
 
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
+                    </>
+                  )}
 
                   {/* દિવાબતી લાઈટ વેરો */}
                   <td className="td" style={{ textAlign: "right" }}>
@@ -645,7 +681,13 @@ const Blank9D = ({ item, id, project }) => {
             <th className="td">
               <span className="formatting">માંગણું</span>
             </th>
-            {Array.from({ length: 6 }).map((_, categoryIndex) => {
+            {Array.from({
+              length:
+                project?.details?.seperateWaterRegister === true ||
+                project?.details?.seperateWaterRegister === "true"
+                  ? 6
+                  : 5,
+            }).map((_, categoryIndex) => {
               return (
                 <React.Fragment key={categoryIndex}>
                   <td className="td" style={{ textAlign: "right" }}>
@@ -674,7 +716,13 @@ const Blank9D = ({ item, id, project }) => {
               <span className="formatting">વસુલાત</span>
             </th>
 
-            {Array.from({ length: 6 }).map((_, categoryIndex) => {
+            {Array.from({
+              length:
+                project?.details?.seperateWaterRegister === true ||
+                project?.details?.seperateWaterRegister === "true"
+                  ? 6
+                  : 5,
+            }).map((_, categoryIndex) => {
               return (
                 <React.Fragment key={categoryIndex}>
                   <td className="td" style={{ textAlign: "right" }}>
@@ -699,7 +747,13 @@ const Blank9D = ({ item, id, project }) => {
             <th className="td">
               <span className="formatting">બાકી</span>
             </th>
-            {Array.from({ length: 6 }).map((_, categoryIndex) => {
+            {Array.from({
+              length:
+                project?.details?.seperateWaterRegister === true ||
+                project?.details?.seperateWaterRegister === "true"
+                  ? 6
+                  : 5,
+            }).map((_, categoryIndex) => {
               return (
                 <React.Fragment key={categoryIndex}>
                   <td className="td" style={{ textAlign: "right" }}>

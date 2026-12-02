@@ -111,38 +111,6 @@ const TaxIndexRaw = ({
         }}
       />
 
-      {/* <img
-        src={ContentImage}
-        style={{
-          position: "absolute",
-          top: "350px",
-          left: "-10px",
-          width: "calc(100%)",
-        }}
-      /> */}
-
-      {/* {commercial ? (
-        <img
-          src={Icon2Image}
-          style={{
-            position: "absolute",
-            top: "210px",
-            left: "10px",
-            width: "calc(100%)",
-          }}
-        />
-      ) : (
-        <img
-          src={IconImage}
-          style={{
-            position: "absolute",
-            top: "210px",
-            left: "10px",
-            width: "calc(100%)",
-          }}
-        />
-      )} */}
-
       <header
         className="grid grid-cols-3 font-bold pb-2"
         style={{
@@ -221,18 +189,22 @@ const TaxIndexRaw = ({
             {taxes[0]?.name} : <b>{taxes[0]?.values?.residence}</b> |
           </span>
 
-          <span className="tax-item">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              fill="currentColor"
-            >
-              <path d="M19,10 C20.1045695,10 21,10.8954305 21,12 L21,14 C21,14.5522847 20.5522847,15 20,15 L19,15 L19,18 C19,20.209139 17.209139,22 15,22 C12.790861,22 11,20.209139 11,18 L11,15 L4,15 C3.44771525,15 3,14.5522847 3,14 L3,12 C3,10.8954305 3.8954305,10 5,10 L11,10 L11,8 L9,8 C8.44771525,8 8,7.55228475 8,7 L8,5 C8,4.44771525 8.44771525,4 9,4 L11,4 L11,2 L13,2 L13,4 L15,4 C15.5522847,4 16,4.44771525 16,5 L16,7 C16,7.55228475 15.5522847,8 15,8 L13,8 L13,10 L19,10 Z M13,18 L13,15 L17,15 L17,18 C17,19.1045695 16.1045695,20 15,20 C13.8954305,20 13,19.1045695 13,18 Z" />
-            </svg>
-            {taxes[1]?.name} : <b>{taxes[1]?.values?.residence}</b> |
-          </span>
+          {project?.details?.seperateWaterRegister !== true ? (
+            <span className="tax-item">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                fill="currentColor"
+              >
+                <path d="M19,10 C20.1045695,10 21,10.8954305 21,12 L21,14 C21,14.5522847 20.5522847,15 20,15 L19,15 L19,18 C19,20.209139 17.209139,22 15,22 C12.790861,22 11,20.209139 11,18 L11,15 L4,15 C3.44771525,15 3,14.5522847 3,14 L3,12 C3,10.8954305 3.8954305,10 5,10 L11,10 L11,8 L9,8 C8.44771525,8 8,7.55228475 8,7 L8,5 C8,4.44771525 8.44771525,4 9,4 L11,4 L11,2 L13,2 L13,4 L15,4 C15.5522847,4 16,4.44771525 16,5 L16,7 C16,7.55228475 15.5522847,8 15,8 L13,8 L13,10 L19,10 Z M13,18 L13,15 L17,15 L17,18 C17,19.1045695 16.1045695,20 15,20 C13.8954305,20 13,19.1045695 13,18 Z" />
+              </svg>
+              {taxes[1]?.name} : <b>{taxes[1]?.values?.residence}</b> |
+            </span>
+          ) : (
+            ""
+          )}
 
           <span className="tax-item">
             <svg
@@ -260,7 +232,7 @@ const TaxIndexRaw = ({
             {taxes[3]?.name} : <b>{taxes[3]?.values?.residence}</b>
           </span>
 
-          {taxes?.map((tax, index) => {
+          {/* {taxes?.map((tax, index) => {
             if (index < 4) return null;
 
             if (
@@ -274,7 +246,7 @@ const TaxIndexRaw = ({
                   | {tax?.name} : <b>{tax?.values?.residence}</b>
                 </span>
               );
-          })}
+          })} */}
         </p>
       </div>
 
@@ -440,114 +412,6 @@ const TaxIndexRaw = ({
           </div>
         </div>
       </div>
-
-      {/* Tax */}
-
-      {/* <b
-        style={{
-          position: "absolute",
-          bottom: "-230px",
-          left: "357px",
-          fontSize: "25px",
-          fontWeight: "600",
-          color: "black",
-        }}
-      >
-        {taxes[0]?.values?.residence}/-
-      </b>
-
-      <b
-        style={{
-          position: "absolute",
-          bottom: "-230px",
-          left: "740px",
-          fontSize: "25px",
-          fontWeight: "600",
-          color: "black",
-        }}
-      >
-        {taxes[1]?.values?.residence}/-
-      </b>
-
-      <b
-        style={{
-          position: "absolute",
-          bottom: "-290px",
-          left: "483px",
-          fontSize: "25px",
-          fontWeight: "600",
-          color: "black",
-        }}
-      >
-        {taxes[2]?.values?.residence}/-
-      </b>
-
-      <b
-        style={{
-          position: "absolute",
-          bottom: "-290px",
-          left: "745px",
-          fontSize: "25px",
-          fontWeight: "600",
-          color: "black",
-        }}
-      >
-        {taxes[3]?.values?.residence}/-
-      </b> */}
-
-      {/* {coverProperties} */}
-
-      {/* <b
-        style={{
-          position: "absolute",
-          bottom: "-350px",
-          left: "90px",
-          fontSize: "25px",
-          fontWeight: "600",
-          color: "black",
-        }}
-      >
-        {part}
-      </b>
-
-      <b
-        style={{
-          position: "absolute",
-          bottom: "-387px",
-          left: "320px",
-          fontSize: "25px",
-          fontWeight: "600",
-          color: "black",
-        }}
-      >
-        {coverProperties}
-      </b>
-
-      <b
-        style={{
-          position: "absolute",
-          bottom: "-420px",
-          left: "155px",
-          fontSize: "25px",
-          fontWeight: "600",
-          color: "black",
-        }}
-      >
-        {`${pageFrom} થી ${pageTo}`}
-      </b>
-
-      <b
-        style={{
-          position: "absolute",
-          bottom: "-462px",
-          left: "290px",
-          fontSize: "25px",
-          fontWeight: "600",
-          color: "black",
-        }}
-      >
-        {totalHoouse}
-      </b> */}
 
       <p
         style={{

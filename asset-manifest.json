@@ -1,12 +1,12 @@
 {
   "files": {
     "main.css": "/static/css/main.d52b85e8.css",
-    "main.js": "/static/js/main.a356622c.js",
+    "main.js": "/static/js/main.dc657621.js",
     "static/js/977.a1af68da.chunk.js": "/static/js/977.a1af68da.chunk.js",
     "static/js/455.1395af92.chunk.js": "/static/js/455.1395af92.chunk.js",
     "static/js/453.53e18daf.chunk.js": "/static/js/453.53e18daf.chunk.js",
     "static/media/icon.png": "/static/media/icon.433609c1126f8d05942b.png",
-    "static/media/content.png": "/static/media/content.d16a80cade491cc66b63.png",
+    "static/media/content.png": "/static/media/content.9a44c9b1c596bda597a8.png",
     "static/media/benefit1-bg-new.png": "/static/media/benefit1-bg-new.9313819db138fb188ccb.png",
     "static/media/benefit2-bg-new.png": "/static/media/benefit2-bg-new.3f68bda1fcc3f9b0b6be.png",
     "static/media/Round Seal Stamp Format.png": "/static/media/Round Seal Stamp Format.1934a1e5ced0a98225be.png",
@@ -71,13 +71,13 @@
     "static/media/House.png": "/static/media/House.640d0b1e39b36fd2550c.png",
     "index.html": "/index.html",
     "main.d52b85e8.css.map": "/static/css/main.d52b85e8.css.map",
-    "main.a356622c.js.map": "/static/js/main.a356622c.js.map",
+    "main.dc657621.js.map": "/static/js/main.dc657621.js.map",
     "977.a1af68da.chunk.js.map": "/static/js/977.a1af68da.chunk.js.map",
     "455.1395af92.chunk.js.map": "/static/js/455.1395af92.chunk.js.map",
     "453.53e18daf.chunk.js.map": "/static/js/453.53e18daf.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.d52b85e8.css",
-    "static/js/main.a356622c.js"
+    "static/js/main.dc657621.js"
   ]
 }

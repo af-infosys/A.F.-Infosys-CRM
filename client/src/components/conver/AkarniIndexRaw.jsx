@@ -28,7 +28,7 @@ const AkarniIndexRaw = ({
   totalHoouse,
   commercial,
 
-  totalNormalBundles,
+  // totalNormalBundles,
 
   coverProperties,
   pageFrom,
