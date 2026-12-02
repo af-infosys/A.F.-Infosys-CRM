@@ -209,18 +209,18 @@ const AkarniExcelEdit = () => {
     occupant: { label: "કબ્જેદારનું નામ", width: "w-[15%]", colIndex: 4 },
     propName: { label: "મિલ્કત પર લખેલ નામ", width: "w-[10%]", colIndex: 7 },
 
-    // valuation: {
-    //   label: "મિલ્કતની કિંમત",
-    //   width: "w-[8%]",
-    //   type: "text",
-    //   colIndex: 19,
-    // },
-    // tax: {
-    //   label: "ધર વેરો",
-    //   width: "w-[8%]",
-    //   type: "text",
-    //   colIndex: 20,
-    // },
+    valuation: {
+      label: "મિલ્કતની કિંમત",
+      width: "w-[8%]",
+      type: "text",
+      colIndex: 19,
+    },
+    tax: {
+      label: "ધર વેરો",
+      width: "w-[8%]",
+      type: "text",
+      colIndex: 20,
+    },
     // preTax: {
     //   label: "ધર વેરો (પાછલી બાકી)",
     //   width: "w-[9%]",

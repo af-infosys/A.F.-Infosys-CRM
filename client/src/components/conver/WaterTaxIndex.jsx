@@ -120,13 +120,14 @@ const WaterTaxIndex = ({
             paddingInline: "40px",
           }}
         >
-          ગામના નમુના નંબર ૯(ડી) વેરા રજીસ્ટર {title ? `- ${title}` : ""}
+          ખાસ પાણી નળ વેરા રજીસ્ટર {title ? `- ${title}` : ""}
         </h1>
         <h2
           className="text-2xl font-semibold text-gray-700"
           style={{ marginTop: "-20px", fontSize: "30px" }}
         >
-          વર્ષ :- {project?.details?.taxYear || "2025/26"}
+          ગ્રામ્ય જળ અને સ્વચ્છતા સમિતિ વર્ષ :-{" "}
+          {project?.details?.taxYear || ".................."} (માંગણાં રજીસ્ટર)
         </h2>
       </div>
 

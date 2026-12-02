@@ -1153,47 +1153,68 @@ const OrderValuationReport = () => {
                     </thead>
                     <tbody>
                       {taxes
-                        ?.filter((item, index) => {
-                          if (index < 4) return true;
+                        ?.map((item, originalIndex) => ({
+                          ...item,
+                          originalIndex,
+                        }))
+                        .filter((item) => {
+                          // Hide the second tax row when separate water register is enabled
+                          if (
+                            (details?.seperateWaterRegister === true ||
+                              details?.seperateWaterRegister === "true") &&
+                            item.originalIndex === 1
+                          ) {
+                            return false;
+                          }
+
+                          // Always show the first four original tax entries
+                          if (item.originalIndex < 4) return true;
+
+                          // Show remaining entries only if at least one value exists
                           return (
-                            item.values.residence ||
-                            item.values.nonResidence ||
-                            item.values.plot ||
-                            item.values.commonPlot
+                            item.values?.residence ||
+                            item.values?.nonResidence ||
+                            item.values?.plot ||
+                            item.values?.commonPlot
                           );
                         })
                         .map((tax, index) => (
-                          <tr key={index}>
+                          <tr key={tax._id || tax.originalIndex}>
                             <td style={{ padding: "3px 5px" }}>
                               <span id="format">{index + 1}</span>
                             </td>
+
                             <td style={{ padding: "3px 5px" }}>
                               <span id="format">{tax?.name}</span>
                             </td>
+
                             <td style={{ padding: "3px 5px" }}>
                               <span id="format">
-                                {tax?.format === "rs" ? "રૂ|." : ""}{" "}
+                                {tax?.format === "rs" ? "રૂ|. " : ""}
                                 {tax?.values?.residence}
                                 {tax?.format === "rs" ? "/-" : "%"}
                               </span>
                             </td>
+
                             <td style={{ padding: "3px 5px" }}>
                               <span id="format">
-                                {tax?.format === "rs" ? "રૂ|." : ""}{" "}
+                                {tax?.format === "rs" ? "રૂ|. " : ""}
                                 {tax?.values?.nonResidence}
                                 {tax?.format === "rs" ? "/-" : "%"}
                               </span>
                             </td>
+
                             <td style={{ padding: "3px 5px" }}>
                               <span id="format">
-                                {tax?.format === "rs" ? "રૂ|." : ""}{" "}
+                                {tax?.format === "rs" ? "રૂ|. " : ""}
                                 {tax?.values?.plot}
                                 {tax?.format === "rs" ? "/-" : "%"}
                               </span>
                             </td>
+
                             <td style={{ padding: "3px 5px" }}>
                               <span id="format">
-                                {tax?.format === "rs" ? "રૂ|." : ""}{" "}
+                                {tax?.format === "rs" ? "રૂ|. " : ""}
                                 {tax?.values?.commonPlot}
                                 {tax?.format === "rs" ? "/-" : "%"}
                               </span>
@@ -1529,18 +1550,53 @@ const OrderValuationReport = () => {
                   લેવો. <b>{details?.specialAndGeneralWaterTax || ""}</b>
                 </h2>
 
-                {details?.seperateWaterRegister === true && (
-                  <h2 style={{ fontSize: "16px", marginTop: "-6px" }}>
-                    અલગ નળ વેરા રજીસ્ટર રાખવું?{" "}
-                    <b>
-                      {details?.seperateWaterRegister === true ||
-                      details?.seperateWaterRegister === "true"
-                        ? "હા"
-                        : details?.seperateWaterRegister === false ||
-                            details?.seperateWaterRegister === "false"
-                          ? "ના"
-                          : ""}
-                    </b>
+                {isSeparateWaterRegister === true && (
+                  <h2
+                    style={{
+                      fontSize: "16px",
+                      marginTop: "-6px",
+                      display: "flex",
+                    }}
+                  >
+                    <span style={{ marginRight: "10px", marginTop: "5px" }}>
+                      અલગ નળ વેરા રજીસ્ટર રાખવું?{" "}
+                      <b>
+                        {isSeparateWaterRegister
+                          ? "હા"
+                          : details?.seperateWaterRegister === false ||
+                              details?.seperateWaterRegister === "false"
+                            ? "ના"
+                            : ""}
+                      </b>
+                    </span>
+                    {/* Separate Special Water Tax (Only when seperateWaterRegister is true) */}
+                    {isSeparateWaterRegister && specialWaterTaxVal > 0 && (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "5px",
+                          width: "fit-content",
+                          marginTop: "15px",
+                          padding: "2px 8px",
+                          border: "1px solid #000",
+                          borderRadius: "4px",
+                        }}
+                        className="formatting"
+                      >
+                        {getOtherTaxIcon("ખાસ પાણી નળ વેરો")}
+                        <p
+                          style={{
+                            margin: 0,
+                            whiteSpace: "nowrap",
+                            transform: "translateY(-6px)",
+                          }}
+                        >
+                          ખાસ પાણી નળ વેરો:-{" "}
+                          <b>રૂ|.{toGujaratiNumber(specialWaterTaxVal)}/-</b>
+                        </p>
+                      </div>
+                    )}
                   </h2>
                 )}
               </div>
@@ -2233,46 +2289,50 @@ const OrderValuationReport = () => {
                     ખાસ પાણી નળ વેરો ત્થા સા.પાણી વેરો બન્‍ને વેરા મુકવા વેરો
                     લેવો. <b>{details?.specialAndGeneralWaterTax || ""}</b>
                   </p>
-                  <p style={{ margin: 0 }}>
-                    અલગ પાણી વેરા રજીસ્ટર રાખવું?{" "}
-                    <b>
-                      {isSeparateWaterRegister
-                        ? "હા"
-                        : details?.seperateWaterRegister === false ||
-                            details?.seperateWaterRegister === "false"
-                          ? "ના"
-                          : ""}
-                    </b>
-                  </p>
 
-                  {/* Separate Special Water Tax (Only when seperateWaterRegister is true) */}
-                  {isSeparateWaterRegister && specialWaterTaxVal > 0 && (
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "5px",
-                        width: "fit-content",
-                        marginTop: "15px",
-                        padding: "2px 8px",
-                        border: "1px solid #000",
-                        borderRadius: "4px",
-                        fontSize: "13.5px",
-                      }}
-                      className="formatting"
-                    >
-                      {getOtherTaxIcon("ખાસ પાણી નળ વેરો")}
-                      <p
-                        style={{
-                          margin: 0,
-                          whiteSpace: "nowrap",
-                          transform: "translateY(-6px)",
-                        }}
-                      >
-                        ખાસ પાણી નળ વેરો:-{" "}
-                        <b>રૂ|.{toGujaratiNumber(specialWaterTaxVal)}/-</b>
-                      </p>
-                    </div>
+                  {isSeparateWaterRegister && (
+                    <p style={{ margin: 0, display: "flex" }}>
+                      <span style={{ marginRight: "10px", marginTop: "5px" }}>
+                        અલગ નળ વેરા રજીસ્ટર રાખવું?{" "}
+                        <b>
+                          {isSeparateWaterRegister
+                            ? "હા"
+                            : details?.seperateWaterRegister === false ||
+                                details?.seperateWaterRegister === "false"
+                              ? "ના"
+                              : ""}
+                        </b>
+                      </span>
+                      {/* Separate Special Water Tax (Only when seperateWaterRegister is true) */}
+                      {isSeparateWaterRegister && specialWaterTaxVal > 0 && (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "5px",
+                            width: "fit-content",
+                            marginTop: "15px",
+                            padding: "2px 8px",
+                            border: "1px solid #000",
+                            borderRadius: "4px",
+                            fontSize: "13.5px",
+                          }}
+                          className="formatting"
+                        >
+                          {getOtherTaxIcon("ખાસ પાણી નળ વેરો")}
+                          <p
+                            style={{
+                              margin: 0,
+                              whiteSpace: "nowrap",
+                              transform: "translateY(-6px)",
+                            }}
+                          >
+                            ખાસ પાણી નળ વેરો:-{" "}
+                            <b>રૂ|.{toGujaratiNumber(specialWaterTaxVal)}/-</b>
+                          </p>
+                        </div>
+                      )}
+                    </p>
                   )}
                 </div>
               </div>
