@@ -6,7 +6,7 @@ server/node_modules/
 client/.cache/
 server/.cache/
 dist/
-build/
+# build/
 
 # General
 node_modules/
