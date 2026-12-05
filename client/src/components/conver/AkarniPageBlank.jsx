@@ -10,6 +10,7 @@ const AkarniPageBlank = ({
   current,
   count,
   isCommercial,
+  isMobile = false,
 }) => {
   return (
     <div
@@ -116,13 +117,17 @@ const AkarniPageBlank = ({
             >
               <span className="formatting">જુનો મિ.નં.</span>
             </th>
-            <th
-              className=""
-              rowSpan={2}
-              style={{ ...headerStyle, fontSize: "14px" }}
-            >
-              <span className="formatting">મોબાઈલ નંબર</span>
-            </th>
+
+            {isMobile && (
+              <th
+                className=""
+                rowSpan={2}
+                style={{ ...headerStyle, fontSize: "14px" }}
+              >
+                <span className="formatting">મોબાઈલ નંબર</span>
+              </th>
+            )}
+
             <th className="" rowSpan={2} style={{ ...headerStyle }}>
               <span className="formatting">
                 મિલ્કતની <br /> કિંમત
@@ -170,7 +175,7 @@ const AkarniPageBlank = ({
               backgroundColor: "#f0f0f0",
             }}
           >
-            {Array.from({ length: 13 }, (_, index) => (
+            {Array.from({ length: isMobile ? 13 : 12 }, (_, index) => (
               <th
                 key={index}
                 style={{
@@ -243,27 +248,13 @@ const AkarniPageBlank = ({
                 }}
               ></td>
               <td className="" style={cellStyle}></td>
-              <td className="" style={cellStyle}></td>
+              {isMobile && <td className="" style={cellStyle}></td>}
               <td className="" style={cellStyle}></td>
               <td className="" style={cellStyle}></td>
             </tr>
           ))}
         </tbody>
       </table>
-
-      {totalPages === current ? (
-        <p style={{ marginTop: "20px", textAlign: "center" }}>
-          1{")"} કુલ ઘર : <b style={{ marginRight: "20px" }}>{totalHoouse}</b>{" "}
-          2) કુલ મોબાઈલ નં. :{" "}
-          <b style={{ marginRight: "20px" }}>{count?.totalPhoneNumber || 0}</b>{" "}
-          3{")"} કુલ નળ :{" "}
-          <b style={{ marginRight: "20px" }}>
-            {count?.totalTapConnection || 0}
-          </b>{" "}
-          4{")"} કુલ શૌચાલય :{" "}
-          <b style={{ marginRight: "20px" }}>{count?.totalToilet || 0}</b>
-        </p>
-      ) : null}
 
       <p
         style={{

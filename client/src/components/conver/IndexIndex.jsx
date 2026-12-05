@@ -205,31 +205,6 @@ const IndexIndex = ({
         </div>
       </div>
 
-      {/* -------------------- 5. Footer Data/Counters -------------------- */}
-      {/* <div
-        className="mb-10 border-t-2 border-gray-300"
-        style={{ paddingInline: "50px", marginTop: "30px", paddingTop: "30px" }}
-      >
-        <div className="grid grid-cols-2 gap-y-6 gap-x-10">
-          <div className="flex justify-between items-center pb-1">
-            <span className="text-xl font-bold">ભાગઃ–</span>
-            <span className="text-xl font-extrabold">{part}</span>
-          </div>
-          <div className="flex justify-between items-center pb-1">
-            <span className="text-xl font-bold">પાના નંબરઃ–</span>
-            <span className="text-xl font-extrabold">{pageRange}</span>
-          </div>
-          <div className="flex justify-between items-center pb-1">
-            <span className="text-xl font-bold">આ રજીસ્ટરના ઘરની સંખ્યા:-</span>
-            <span className="text-xl font-extrabold">{registerHouseCount}</span>
-          </div>
-          <div className="flex justify-between items-center pb-1">
-            <span className="text-xl font-bold">ગામના કુલ ઘરની સંખ્યા:-</span>
-            <span className="text-xl font-extrabold">{totalHoouse}</span>
-          </div>
-        </div>
-      </div> */}
-
       <p
         className="absolute text-xs text-gray-800"
         style={{ bottom: "120px", right: "150px" }}

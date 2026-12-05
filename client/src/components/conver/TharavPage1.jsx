@@ -34,7 +34,7 @@ const TharavPage1 = ({ project }) => {
       <header className="text-center pb-2">
         <h1 className="text-3xl font-extrabold text-gray-800 tracking-wider">
           {project?.spot?.gaam || "................"} ગ્રામપંચાયત આકારણી કમિટિની
-          રચના - વર્ષ {project?.details?.akaraniYear || ""}
+          રચના - વર્ષ {project?.details?.akaraniYear || "..................."}
         </h1>
       </header>
 
@@ -63,14 +63,22 @@ const TharavPage1 = ({ project }) => {
         }}
       >
         <div>
-          સામાન્ય બેઠક તા. {formatDate(project?.details.meetingDate) || ""}{" "}
+          સામાન્ય બેઠક તા.{" "}
+          {project?.details.meetingDate
+            ? formatDate(project?.details.meetingDate)
+            : ".........................."}{" "}
         </div>
         <div>
-          ઠરાવ નં. {toGujaratiNumber(project?.details?.resolutionNumber) || ""}
+          ઠરાવ નં.{" "}
+          {project?.details?.resolutionNumber
+            ? toGujaratiNumber(project?.details?.resolutionNumber)
+            : "..............."}
         </div>
         <div>
           સામાન્ય બેઠક નં.{" "}
-          {toGujaratiNumber(project?.details?.meetingNumber) || ""}
+          {project?.details?.meetingNumber
+            ? toGujaratiNumber(project?.details?.meetingNumber)
+            : "..............."}
         </div>
       </div>
 

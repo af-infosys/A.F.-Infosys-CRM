@@ -1,5 +1,6 @@
 import React from "react";
 import toGujaratiNumber from "../toGujaratiNumber";
+import numberToGujaratiWords from "../ToGujarati";
 
 const AkarniPage = ({
   pageIndex,
@@ -11,6 +12,7 @@ const AkarniPage = ({
   count,
   isCommercial,
   kacha = false,
+  isMobile = false,
 }) => {
   return (
     <div
@@ -132,13 +134,17 @@ const AkarniPage = ({
             >
               <span className="formatting">જુનો મિ.નં.</span>
             </th>
-            <th
-              className=""
-              rowSpan={2}
-              style={{ ...headerStyle, fontSize: "14px" }}
-            >
-              <span className="formatting">મોબાઈલ નંબર</span>
-            </th>
+
+            {isMobile && (
+              <th
+                className=""
+                rowSpan={2}
+                style={{ ...headerStyle, fontSize: "14px" }}
+              >
+                <span className="formatting">મોબાઈલ નંબર</span>
+              </th>
+            )}
+
             <th className="" rowSpan={2} style={{ ...headerStyle }}>
               <span className="formatting">
                 મિલ્કતની <br /> કિંમત
@@ -186,7 +192,7 @@ const AkarniPage = ({
               backgroundColor: "#f0f0f0",
             }}
           >
-            {Array.from({ length: 13 }, (_, index) => (
+            {Array.from({ length: isMobile ? 13 : 12 }, (_, index) => (
               <th
                 key={index}
                 style={{
@@ -257,12 +263,21 @@ const AkarniPage = ({
               <td className="" style={cellStyle}>
                 <span className="formatting">{record[5]}</span>
               </td>
-              <td className="" style={cellStyle}>
-                <span className="formatting">{record[6]}</span>
-              </td>
+              {isMobile && (
+                <td className="" style={cellStyle}>
+                  <span className="formatting">{record[6]}</span>
+                </td>
+              )}
               <td className="" style={cellStyle}>
                 <span className="formatting">
                   {toGujaratiNumber(record[19])}
+
+                  {Number(record[19]) >= 5000000 ? (
+                    <>
+                      <br />
+                      {numberToGujaratiWords(record[19])}
+                    </>
+                  ) : null}
                 </span>
               </td>
               <td className="" style={cellStyle}>
@@ -297,15 +312,20 @@ const AkarniPage = ({
 
       {totalPages === current ? (
         <p style={{ marginTop: "20px", textAlign: "center" }}>
-          1{")"} કુલ ઘર : <b style={{ marginRight: "20px" }}>{totalHoouse}</b>{" "}
-          2) કુલ મોબાઈલ નં. :{" "}
-          <b style={{ marginRight: "20px" }}>{count?.totalPhoneNumber || 0}</b>{" "}
-          3{")"} કુલ નળ :{" "}
+          1) કુલ ઘર : <b style={{ marginRight: "20px" }}>{totalHoouse}</b>
+          {isMobile && (
+            <>
+              2) કુલ મોબાઈલ નં. :{" "}
+              <b style={{ marginRight: "20px" }}>
+                {count?.totalPhoneNumber || 0}
+              </b>
+            </>
+          )}
+          {isMobile ? "3)" : "2)"} કુલ નળ :{" "}
           <b style={{ marginRight: "20px" }}>
             {count?.totalTapConnection || 0}
-          </b>{" "}
-          4{")"} કુલ શૌચાલય :{" "}
-          <b style={{ marginRight: "20px" }}>{count?.totalToilet || 0}</b>
+          </b>
+          {isMobile ? "4)" : "3)"} કુલ શૌચાલય : <b>{count?.totalToilet || 0}</b>
         </p>
       ) : null}
 
@@ -327,8 +347,6 @@ const AkarniPage = ({
 };
 
 const headerStyle = {
-  // border: "1px solid black",
-  // padding: "5px",
   fontSize: "12px",
   textAlign: "center",
   verticalAlign: "middle",
@@ -338,11 +356,6 @@ const cellStyle = {
   fontSize: "14px",
   verticalAlign: "top",
   paddingTop: "4px",
-
-  // border: "1px solid black",
-  // padding: "5px",
-  // textAlign: "center",
-  // verticalAlign: "middle",
 };
 
 export default AkarniPage;

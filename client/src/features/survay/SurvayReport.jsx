@@ -108,7 +108,7 @@ const SurvayReport = () => {
           },
         },
       );
-      console.log(data);
+
       setProject(data?.data?.data || []);
     } catch (error) {
       console.error("Error fetching projects:", error);
@@ -132,7 +132,7 @@ const SurvayReport = () => {
         },
       );
 
-      setProject([]);
+      fetchProject();
       fetchRecords();
       toast.success("Calculation Completed.");
     } catch (error) {
@@ -403,198 +403,23 @@ const SurvayReport = () => {
       setChunkStart(null);
     }
   };
-
-  // const handleDownloadPDF = async (mode) => {
-  //   const isSeparate = project?.details?.seperatecommercial === true;
-
-  //   const residentialIndexes = [];
-  //   const commercialIndexes = [];
-
-  //   finalRenderPages.forEach((item, idx) => {
-  //     console.log(item.commercial, item.type, idx);
-  //     if (mode === "res") {
-  //       if (!item.commercial) {
-  //         residentialIndexes.push(idx);
-  //       }
-  //     }
-
-  //     if (mode === "com") {
-  //       if (item.commercial) {
-  //         commercialIndexes.push(idx);
-  //       }
-  //     }
-  //   });
-
-  //   const generatePDF = async (pageIndexes, fileName) => {
-  //     const totalPages = pageIndexes.length;
-  //     let totalDuration = 0;
-
-  //     const pdf = new jsPDF("landscape", "mm", "legal");
-
-  //     for (let i = 0; i < totalPages; i++) {
-  //       const currentState = await new Promise((resolve) => {
-  //         setPdfProgress((prev) => {
-  //           resolve(prev);
-  //           return prev;
-  //         });
-  //       });
-
-  //       if (currentState.isCancelled) {
-  //         console.log("PDF generation cancelled by user.");
-  //         break;
-  //       }
-
-  //       const pageIndex = pageIndexes[i];
-  //       const pageStart = window.performance.now();
-  //       const pageElement = document.getElementById(`report-page-${pageIndex}`);
-
-  //       if (!pageElement) {
-  //         console.error(
-  //           `Page element with ID 'report-page-${pageIndex}' not found.`,
-  //         );
-  //         continue;
-  //       }
-
-  //       if (i > 0) {
-  //         pdf.addPage();
-  //       }
-
-  //       try {
-  //         const canvas = await html2canvas(pageElement, {
-  //           scale: 2,
-  //           logging: false,
-  //           useCORS: true,
-  //           allowTaint: true,
-  //         });
-
-  //         const imgData = canvas.toDataURL("image/jpeg", 1.0);
-  //         const imgWidth = 355.6;
-  //         const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-  //         pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight);
-
-  //         const pageEnd = window.performance.now();
-  //         const pageDuration = pageEnd - pageStart;
-  //         totalDuration += pageDuration;
-
-  //         const completedPages = i + 1;
-  //         const percentage = Math.round((completedPages / totalPages) * 100);
-
-  //         let timeRemaining = null;
-
-  //         if (completedPages >= 2) {
-  //           const avgTime = totalDuration / completedPages;
-  //           const remaining = totalPages - completedPages;
-  //           timeRemaining = Math.max(
-  //             0,
-  //             Math.round((avgTime * remaining) / 1000),
-  //           );
-  //         }
-
-  //         setPdfProgress((prev) => ({
-  //           ...prev,
-  //           completedPages,
-  //           totalPages,
-  //           percentage,
-  //           timeRemaining,
-  //         }));
-  //       } catch (error) {
-  //         console.error("Error generating PDF page:", error);
-  //         break;
-  //       }
-  //     }
-
-  //     const finalState = await new Promise((resolve) => {
-  //       setPdfProgress((prev) => {
-  //         resolve(prev);
-  //         return {
-  //           ...prev,
-  //           isGenerating: false,
-  //           isCancelled: prev.isCancelled,
-  //           percentage: prev.isCancelled ? prev.percentage : 100,
-  //           timeRemaining: null,
-  //         };
-  //       });
-  //     });
-
-  //     if (!finalState.isCancelled) {
-  //       pdf.save(fileName);
-  //     }
-  //   };
-
-  //   if (isSeparate) {
-  //     // Residential PDF
-  //     if (residentialIndexes.length > 0) {
-  //       setPdfProgress({
-  //         isGenerating: true,
-  //         isCancelled: false,
-  //         completedPages: 0,
-  //         totalPages: residentialIndexes.length,
-  //         percentage: 0,
-  //         timeRemaining: null,
-  //       });
-
-  //       await generatePDF(
-  //         residentialIndexes,
-  //         `Residential - આકારણી રજીસ્ટર - ${project?.spot?.gaam}.pdf`,
-  //       );
-  //     }
-
-  //     // Commercial PDF
-  //     if (commercialIndexes.length > 0) {
-  //       setPdfProgress({
-  //         isGenerating: true,
-  //         isCancelled: false,
-  //         completedPages: 0,
-  //         totalPages: commercialIndexes.length,
-  //         percentage: 0,
-  //         timeRemaining: null,
-  //       });
-
-  //       await generatePDF(
-  //         commercialIndexes,
-  //         `Commercial - આકારણી રજીસ્ટર - ${project?.spot?.gaam}.pdf`,
-  //       );
-  //     }
-
-  //     window.alert("Residential & Commercial PDFs generated successfully.");
-  //   } else {
-  //     // Default single PDF
-  //     const allIndexes = finalRenderPages.map((_, idx) => idx);
-
-  //     setPdfProgress({
-  //       isGenerating: true,
-  //       isCancelled: false,
-  //       completedPages: 0,
-  //       totalPages: allIndexes.length + 2,
-  //       percentage: 0,
-  //       timeRemaining: null,
-  //     });
-
-  //     await generatePDF(
-  //       allIndexes,
-  //       `2. આકારણી રજીસ્ટર - ${project?.spot?.gaam}.pdf`,
-  //     );
-
-  //     window.alert("PDF successfully saved.");
-  //   }
-  // };
+ 
 
   const handleDownloadExcel = () => {
     const locationRow = [
       [
-        "મોજે : - થોરડી",
+        `મોજે : - ${project?.spot?.gaam || ""}`,
         "",
         "",
         "",
 
-        "તાલુકો : - સાવર કુંડલા",
+        `તાલુકો : - ${project?.spot?.taluka || ""}`,
         "",
         "",
         "",
         "",
 
-        "જીલ્લો : - અમરેલી",
+        `જીલ્લો : - ${project?.spot?.district || ""}`,
       ],
     ];
 
@@ -1318,6 +1143,7 @@ const SurvayReport = () => {
                   totalPages={finalRenderPages?.length}
                   count={count}
                   isCommercial={false}
+                  isMobile={project?.details?.isMobile === true}
                 />
               </div>
             );
@@ -1344,6 +1170,7 @@ const SurvayReport = () => {
                 count={count}
                 kacha={false}
                 isCommercial={item.commercial}
+                isMobile={project?.details?.isMobile === true}
               />
             </div>
           );

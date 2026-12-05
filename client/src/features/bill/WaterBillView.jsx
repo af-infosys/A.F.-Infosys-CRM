@@ -30,7 +30,6 @@ function WaterBillView() {
 
   const { projectId } = useParams();
 
-  // Today's date in YYYY-MM-DD (timezone-safe)
   const getTodayInputDate = () => {
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -39,7 +38,6 @@ function WaterBillView() {
     return `${yyyy}-${mm}-${dd}`;
   };
 
-  // <input type="date"> ke liye "YYYY-MM-DD" format
   const formatDateForInput = (dateVal) => {
     if (!dateVal) return getTodayInputDate();
     if (/^\d{4}-\d{2}-\d{2}$/.test(String(dateVal).trim())) {
@@ -53,7 +51,6 @@ function WaterBillView() {
     return `${yyyy}-${mm}-${dd}`;
   };
 
-  // Bill aur Quotation PDF me dikhane ke liye "DD/MM/YYYY" format
   const formatDateForDisplay = (dateVal) => {
     if (!dateVal) return "///";
     const str = String(dateVal).trim();
@@ -69,7 +66,6 @@ function WaterBillView() {
     return `${dd}/${mm}/${yyyy}`;
   };
 
-  // Invoice No. suffix "DD-MM-YYYY"
   const formatInvoiceDateSuffix = (dateVal) => {
     const display = formatDateForDisplay(dateVal || getTodayInputDate());
     return display.replace(/\//g, "-");
@@ -97,6 +93,7 @@ function WaterBillView() {
 
   const [activeBillIndex, setActiveBillIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+  const [pageError, setPageError] = useState("");
 
   const activeBill = bills[activeBillIndex] || bills[0] || {};
   const quotationBill = bills[0] || activeBill;
@@ -126,7 +123,6 @@ function WaterBillView() {
     );
   };
 
-  // Add new split water bill with remaining count, same price & next unique NR invoiceNo
   const handleAddSplitBill = () => {
     const maxCurrentInv = bills.reduce(
       (max, b) => Math.max(max, Number(b.invoiceNo) || 0),
@@ -223,17 +219,6 @@ function WaterBillView() {
           description: b.description || "",
         })),
       );
-    } else {
-      setBills([
-        {
-          id: `water_bill_${projectId}_1`,
-          invoiceNo: Number(fetchedBill.invoiceNo) || 0,
-          date: formatDateForInput(fetchedBill.date),
-          houseCount: Number(fetchedBill.houseCount) ?? 0,
-          price: Number(fetchedBill.price) ?? 0,
-          description: fetchedBill.description || "",
-        },
-      ]);
     }
   };
 
@@ -257,10 +242,9 @@ function WaterBillView() {
     }
 
     setIsLoading(true);
-    const endpoint = `${await apiPath()}/api/valuation/bill/${projectId}?type=water`;
+    const endpoint = `${await apiPath()}/api/valuation/water-bill/${projectId}`;
 
     const payload = {
-      billType: "water",
       bills: bills.map((b) => ({
         id: b.id,
         invoiceNo: Number(b.invoiceNo) || 0,
@@ -292,7 +276,7 @@ function WaterBillView() {
         );
       }
     } catch (error) {
-      console.error("Failed to update bill details:", error);
+      console.error("Failed to update water bill details:", error);
       alert(
         `Failed to update bill: ${
           error.message || "Server communication failed."
@@ -305,9 +289,10 @@ function WaterBillView() {
 
   useEffect(() => {
     const fetchBillDetails = async () => {
+      setPageError("");
       try {
         const res = await fetch(
-          `${await apiPath()}/api/valuation/bill/${projectId}?type=water`,
+          `${await apiPath()}/api/valuation/water-bill/${projectId}`,
           {
             method: "GET",
             headers: {
@@ -317,11 +302,16 @@ function WaterBillView() {
           },
         );
         const data = await res.json();
+        if (!res.ok) {
+          setPageError(data?.error || "ડેટા લાવવામાં ભૂલ આવી.");
+          return;
+        }
         if (data?.bill) {
           applyServerBillResponse(data.bill);
         }
       } catch (err) {
         console.error("Error fetching water bill details:", err);
+        setPageError("સર્વર સાથે કનેક્ટ કરવામાં નિષ્ફળ.");
       }
     };
 
@@ -431,6 +421,16 @@ function WaterBillView() {
   const activeBillTotal = (
     (Number(activeBill?.houseCount) || 0) * (Number(activeBill?.price) || 0)
   ).toFixed(2);
+
+  if (pageError) {
+    return (
+      <div className="bg-gray-100 min-h-screen flex justify-center items-center p-6">
+        <div className="bg-white p-6 rounded-xl shadow-md border border-red-200 text-red-700 font-semibold max-w-md text-center">
+          {pageError}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-100 min-h-screen flex justify-center items-start py-8 px-3 sm:px-4">

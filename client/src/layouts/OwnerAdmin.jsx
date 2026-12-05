@@ -9,6 +9,7 @@ import {
   UserPlus,
   ExternalLink,
   Share2,
+  Receipt,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import apiPath from "../isProduction";
@@ -232,11 +233,10 @@ const OwnerAdmin = () => {
           />
 
           <QuickLinkCard
-            title="All Orders"
-            count={projects?.length || 0}
-            icon={ClipboardList}
-            bgColor="bg-blue-500"
-            onClick={() => handleNavigation("/staff/work")}
+            title="Manage Bills"
+            icon={Receipt}
+            bgColor="bg-purple-500"
+            onClick={() => handleNavigation("/projects/managebills")}
           />
         </CategorySection>
 

@@ -67,7 +67,7 @@ const OrderValuationForm = () => {
       { name: "", designation: "સભ્ય - આકરણી કમિટી" },
       { name: "", designation: "સભ્ય - આકરણી કમિટી" },
       { name: "", designation: "સભ્ય - આકરણી કમિટી" },
-      { name: "", designation: "સચીવ શ્રી તલાટી કમ મંત્રી " },
+      { name: "", designation: "સચીવ શ્રી તલાટી કમ મંત્રી" },
     ],
 
     notes: [],
@@ -278,8 +278,11 @@ const OrderValuationForm = () => {
 
         comity: [
           ...(data.details?.comity || [
-            { name: "", designation: "અધ્યક્ષ સરપંચશ્રી" },
-            { name: "", designation: "ઉપ સરપંચ" },
+            { name: "", designation: "અધ્યક્ષ સરપંચશ્રી " },
+            { name: "", designation: "સભ્ય - આકરણી કમિટી" },
+            { name: "", designation: "સભ્ય - આકરણી કમિટી" },
+            { name: "", designation: "સભ્ય - આકરણી કમિટી" },
+            { name: "", designation: "સચીવ શ્રી તલાટી કમ મંત્રી" },
           ]),
         ],
       });

@@ -97,6 +97,11 @@ import Subscription from "../features/staff/Subscription";
 import AddMember from "../features/staff/AddMember";
 import BookBillViewDE from "../features/bill/BookBillViewDE";
 import ManageWaterStatus from "../features/projects/ManageWaterStatus";
+import WaterYaadiPage from "../components/conver/WaterYaadiPage";
+import WaterYaadiIndexReport from "../components/conver/WaterYaadiIndexReport";
+import WaterYaadiBillView from "../features/bill/WaterYaadiBillView";
+import WaterYaadi from "../features/survay/WaterYaadi";
+import ManageBills from "../features/bill/ManageBills";
 
 export default function AppRoutes() {
   const { user } = useAuth();
@@ -322,6 +327,24 @@ export default function AppRoutes() {
           />
 
           <Route
+            path="waterYaadi/:projectId"
+            element={
+              <ProtectedRoute allowedRoles={["owner"]}>
+                <WaterYaadi />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="waterYaadiIndex/:projectId"
+            element={
+              <ProtectedRoute allowedRoles={["owner"]}>
+                <WaterYaadiIndexReport />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="insert/:projectId"
             element={
               <ProtectedRoute allowedRoles={["owner"]}>
@@ -479,6 +502,14 @@ export default function AppRoutes() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="nalYaadiBill/:projectId"
+            element={
+              <ProtectedRoute allowedRoles={["owner"]}>
+                <WaterYaadiBillView />
+              </ProtectedRoute>
+            }
+          />
 
           <Route path="dailyReport" element={<DailyWordReport />} />
           <Route path="expenseReport" element={<SurvayorExpense />} />
@@ -534,43 +565,6 @@ export default function AppRoutes() {
 
         {/* Projects Routes Start */}
         <Route path="projects">
-          {/* <Route path="add" element={<AddProject />} /> */}
-          {/* <Route
-            path="first"
-            element={
-              <ProtectedRoute allowedRoles={["owner"]}>
-                <AkarniProjects />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="current"
-            element={
-              <ProtectedRoute allowedRoles={["owner"]}>
-                <CurrentProjects />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="final"
-            element={
-              <ProtectedRoute allowedRoles={["owner"]}>
-                <FinalProjects />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="cancled"
-            element={
-              <ProtectedRoute allowedRoles={["owner"]}>
-                <CancledProjects />
-              </ProtectedRoute>
-            }
-          /> */}
-
           <Route
             path="update"
             element={
@@ -594,6 +588,15 @@ export default function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={["owner"]}>
                 <UpdateStatus />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="managebills"
+            element={
+              <ProtectedRoute allowedRoles={["owner"]}>
+                <ManageBills />
               </ProtectedRoute>
             }
           />

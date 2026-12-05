@@ -52,7 +52,10 @@ const quicklinks = [
   { label: "7.5. Water Tarij Report", path: "/survay/waterTarij" },
   { label: "8. Analysis Report", path: "/survay/analysis" },
   { label: "8. Analysis Kacha Report", path: "/survay/kacha" },
+  { label: "9. Water Yaadi Report", path: "/survay/waterYaadi" },
+  // { label: "9. Water Yaadi Index", path: "/survay/waterYaadiIndex" },
   { label: "Bill / Quotation", path: "/survay/bill" },
+  { label: "Nal Dharak Yaadi Bill / Quotation", path: "/survay/nalYaadiBill" },
   { label: "Water Tax Bill / Quotation", path: "/survay/waterBill" },
 ];
 

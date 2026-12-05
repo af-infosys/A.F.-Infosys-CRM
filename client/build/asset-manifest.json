@@ -1,12 +1,12 @@
 {
   "files": {
-    "main.css": "/static/css/main.d52b85e8.css",
-    "main.js": "/static/js/main.99cc03ce.js",
+    "main.css": "/static/css/main.aa347502.css",
+    "main.js": "/static/js/main.72306c2c.js",
     "static/js/977.a1af68da.chunk.js": "/static/js/977.a1af68da.chunk.js",
     "static/js/455.1395af92.chunk.js": "/static/js/455.1395af92.chunk.js",
     "static/js/453.53e18daf.chunk.js": "/static/js/453.53e18daf.chunk.js",
     "static/media/icon.png": "/static/media/icon.433609c1126f8d05942b.png",
-    "static/media/content.png": "/static/media/content.ad4ec93dbb3d06557e89.png",
+    "static/media/content.png": "/static/media/content.486095de2ac4144b3048.png",
     "static/media/benefit1-bg-new.png": "/static/media/benefit1-bg-new.9313819db138fb188ccb.png",
     "static/media/benefit2-bg-new.png": "/static/media/benefit2-bg-new.3f68bda1fcc3f9b0b6be.png",
     "static/media/Round Seal Stamp Format.png": "/static/media/Round Seal Stamp Format.1934a1e5ced0a98225be.png",
@@ -70,14 +70,14 @@
     "static/media/expense.png": "/static/media/expense.e0c59843096bb7a05c4c.png",
     "static/media/House.png": "/static/media/House.640d0b1e39b36fd2550c.png",
     "index.html": "/index.html",
-    "main.d52b85e8.css.map": "/static/css/main.d52b85e8.css.map",
-    "main.99cc03ce.js.map": "/static/js/main.99cc03ce.js.map",
+    "main.aa347502.css.map": "/static/css/main.aa347502.css.map",
+    "main.72306c2c.js.map": "/static/js/main.72306c2c.js.map",
     "977.a1af68da.chunk.js.map": "/static/js/977.a1af68da.chunk.js.map",
     "455.1395af92.chunk.js.map": "/static/js/455.1395af92.chunk.js.map",
     "453.53e18daf.chunk.js.map": "/static/js/453.53e18daf.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.d52b85e8.css",
-    "static/js/main.99cc03ce.js"
+    "static/css/main.aa347502.css",
+    "static/js/main.72306c2c.js"
   ]
 }
