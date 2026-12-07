@@ -12,7 +12,7 @@ const TextBlock = ({ children }) => (
   </p>
 );
 
-const WaterYaadiIndexReport = ({
+const WaterYaadiIndexIndex = ({
   part,
   nop,
   project,
@@ -91,7 +91,7 @@ const WaterYaadiIndexReport = ({
       {/* -------------------- 2. Main Title -------------------- */}
       <div className="text-center mt-2 mb-2">
         <h2 className="text-2xl font-semibold mt-4 text-gray-700 mb-4">
-          ખાસ પાણી નળ વેરા રજીસ્ટર
+          નળ ધારકની યાદિ
         </h2>
         <h1
           className="text-4xl font-extrabold text-blue-900  border-blue-900 p-4 inline-block"
@@ -110,8 +110,7 @@ const WaterYaadiIndexReport = ({
           {commercial ? "(કોમર્શિયલ)" : commercial === false ? "(રહેણાંક)" : ""}
         </h1>
         <h2 className="text-2xl font-semibold mt-2 text-gray-700">
-          ગ્રામ્ય જળ અને સ્વચ્છતા સમિતિ સને :-{" "}
-          {project?.details?.taxYear || "2025/26"}
+          વર્ષ :- {project?.details?.taxYear || "2025/26"}
         </h2>
       </div>
 
@@ -206,31 +205,6 @@ const WaterYaadiIndexReport = ({
         </div>
       </div>
 
-      {/* -------------------- 5. Footer Data/Counters -------------------- */}
-      {/* <div
-        className="mb-10 border-t-2 border-gray-300"
-        style={{ paddingInline: "50px", marginTop: "30px", paddingTop: "30px" }}
-      >
-        <div className="grid grid-cols-2 gap-y-6 gap-x-10">
-          <div className="flex justify-between items-center pb-1">
-            <span className="text-xl font-bold">ભાગઃ–</span>
-            <span className="text-xl font-extrabold">{part}</span>
-          </div>
-          <div className="flex justify-between items-center pb-1">
-            <span className="text-xl font-bold">પાના નંબરઃ–</span>
-            <span className="text-xl font-extrabold">{pageRange}</span>
-          </div>
-          <div className="flex justify-between items-center pb-1">
-            <span className="text-xl font-bold">આ રજીસ્ટરના ઘરની સંખ્યા:-</span>
-            <span className="text-xl font-extrabold">{registerHouseCount}</span>
-          </div>
-          <div className="flex justify-between items-center pb-1">
-            <span className="text-xl font-bold">ગામના કુલ ઘરની સંખ્યા:-</span>
-            <span className="text-xl font-extrabold">{totalHoouse}</span>
-          </div>
-        </div>
-      </div> */}
-
       <p
         className="absolute text-xs text-gray-800"
         style={{ bottom: "120px", right: "150px" }}
@@ -241,4 +215,4 @@ const WaterYaadiIndexReport = ({
   );
 };
 
-export default WaterYaadiIndexReport;
+export default WaterYaadiIndexIndex;

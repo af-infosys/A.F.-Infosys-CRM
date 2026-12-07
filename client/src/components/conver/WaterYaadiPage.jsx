@@ -36,6 +36,7 @@ const WaterYaadiPage = ({
         flexDirection: "column",
         paddingBottom: "34px",
         boxSizing: "border-box",
+        paddingLeft: "70px",
       }}
     >
       {/* Header Section */}
@@ -193,7 +194,9 @@ const WaterYaadiPage = ({
                     wordBreak: "break-word",
                   }}
                 >
-                  <span className="formatting">{record[3] || ""}</span>
+                  <span className="formatting" style={{ fontSize: "12.4px" }}>
+                    {record[3] || ""}
+                  </span>
                 </td>
 
                 {/* 3. Original Property Number: 1, 2, 5, 6, 8... */}
@@ -217,7 +220,9 @@ const WaterYaadiPage = ({
                     wordBreak: "break-word",
                   }}
                 >
-                  <span className="formatting">{record[1] || ""}</span>
+                  <span className="formatting" style={{ fontSize: "12.4px" }}>
+                    {record[1] || ""}
+                  </span>
                 </td>
 
                 {/* 5. Tap Connection (Number + હા/ના in single line) */}
@@ -235,7 +240,9 @@ const WaterYaadiPage = ({
                     wordBreak: "break-word",
                   }}
                 >
-                  <span className="formatting">{record[14] || ""}</span>
+                  <span className="formatting" style={{ fontSize: "12.4px" }}>
+                    {record[14] || ""}
+                  </span>
                 </td>
               </tr>
             );

@@ -34,7 +34,7 @@ const WaterYaadiIndexRaw = ({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: "224px 70px 40px 10px",
+        padding: "224px 70px 40px 70px",
         margin: 0,
         boxSizing: "border-box",
       }}

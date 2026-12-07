@@ -106,15 +106,29 @@ export default function numberToGujaratiWords(num) {
 
   function toWords(n) {
     if (n < 100) return gujWords1to99[n];
+
     if (n < 1000) {
       const hundredPart = Math.floor(n / 100);
       const rest = n % 100;
+
+      const hundredWords = {
+        1: "એકસો",
+        2: "બસો",
+        3: "ત્રણસો",
+        4: "ચારસો",
+        5: "પાંચસો",
+        6: "છસો",
+        7: "સાતસો",
+        8: "આઠસો",
+        9: "નવસો",
+      };
+
       return (
-        gujWords1to99[hundredPart] +
-        "સો" +
+        hundredWords[hundredPart] +
         (rest !== 0 ? " " + gujWords1to99[rest] : "")
       );
     }
+
     if (n < 100000) {
       const thousandPart = Math.floor(n / 1000);
       const rest = n % 1000;
@@ -124,6 +138,7 @@ export default function numberToGujaratiWords(num) {
         (rest !== 0 ? " " + toWords(rest) : "")
       );
     }
+
     if (n < 10000000) {
       const lakhPart = Math.floor(n / 100000);
       const rest = n % 100000;
@@ -131,6 +146,7 @@ export default function numberToGujaratiWords(num) {
         toWords(lakhPart) + " લાખ" + (rest !== 0 ? " " + toWords(rest) : "")
       );
     }
+
     const crorePart = Math.floor(n / 10000000);
     const rest = n % 10000000;
     return (

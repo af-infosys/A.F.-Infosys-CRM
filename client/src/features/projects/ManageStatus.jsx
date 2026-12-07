@@ -40,20 +40,25 @@ const quicklinks = [
   },
   { label: "4. Magla Register", path: "/survay/manglaRegister" },
   { label: "5. Vasulat Register", path: "/survay/vasulatRegister" },
+
   {
-    label: "6. Index Report (પાનોત્રી બુક)",
+    label: "6.1 Aakrni Index (પાનોત્રી બુક)",
     path: "/survay/indexReport",
   },
   {
-    label: "6.5. Water Index Report (પાનોત્રી બુક)",
+    label: "6.2 Water Yaadi Index (પાનોત્રી બુક)",
+    path: "/survay/waterYaadiIndex",
+  },
+  {
+    label: "6.3 Water Index (પાનોત્રી બુક)",
     path: "/survay/waterIndexReport",
   },
+
   { label: "7. Tarij Report", path: "/survay/tarij" },
   { label: "7.5. Water Tarij Report", path: "/survay/waterTarij" },
   { label: "8. Analysis Report", path: "/survay/analysis" },
   { label: "8. Analysis Kacha Report", path: "/survay/kacha" },
   { label: "9. Water Yaadi Report", path: "/survay/waterYaadi" },
-  // { label: "9. Water Yaadi Index", path: "/survay/waterYaadiIndex" },
   { label: "Bill / Quotation", path: "/survay/bill" },
   { label: "Nal Dharak Yaadi Bill / Quotation", path: "/survay/nalYaadiBill" },
   { label: "Water Tax Bill / Quotation", path: "/survay/waterBill" },

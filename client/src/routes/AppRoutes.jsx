@@ -98,10 +98,10 @@ import AddMember from "../features/staff/AddMember";
 import BookBillViewDE from "../features/bill/BookBillViewDE";
 import ManageWaterStatus from "../features/projects/ManageWaterStatus";
 import WaterYaadiPage from "../components/conver/WaterYaadiPage";
-import WaterYaadiIndexReport from "../components/conver/WaterYaadiIndexReport";
 import WaterYaadiBillView from "../features/bill/WaterYaadiBillView";
 import WaterYaadi from "../features/survay/WaterYaadi";
 import ManageBills from "../features/bill/ManageBills";
+import WaterYaadiIndexReport from "../features/survay/WaterYaadiIndexReport";
 
 export default function AppRoutes() {
   const { user } = useAuth();

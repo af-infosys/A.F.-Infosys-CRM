@@ -34,13 +34,13 @@ const WaterYaadiIndex = ({
         src={ContentImage}
         style={{
           position: "absolute",
-          top: "700px",
-          left: "20px",
-          width: "calc(95%)",
+          top: "400px",
+          left: "70px",
+          width: "calc(90%)",
         }}
       />
 
-      {commercial ? (
+      {/* {commercial ? (
         <img
           src={Icon2Image}
           style={{
@@ -60,7 +60,7 @@ const WaterYaadiIndex = ({
             width: "calc(60%)",
           }}
         />
-      )}
+      )} */}
 
       {/* -------------------- HEADER -------------------- */}
       <header
@@ -68,7 +68,9 @@ const WaterYaadiIndex = ({
         style={{
           marginTop: "120px",
           paddingTop: "20px",
-          fontSize: "33px",
+          paddingLeft: "70px",
+
+          fontSize: "23px",
           display: "flex",
           justifyContent: "space-between",
         }}
@@ -120,9 +122,9 @@ const WaterYaadiIndex = ({
       <b
         style={{
           position: "absolute",
-          bottom: "-700px",
-          left: "35px",
-          fontSize: "23px",
+          bottom: "-400px",
+          left: "80px",
+          fontSize: "20px",
           fontWeight: "700",
           color: "black",
         }}
@@ -138,9 +140,9 @@ const WaterYaadiIndex = ({
       <b
         style={{
           position: "absolute",
-          bottom: "-735px",
-          left: "35px",
-          fontSize: "23px",
+          bottom: "-435px",
+          left: "80px",
+          fontSize: "20px",
           fontWeight: "700",
           color: "black",
         }}
@@ -153,9 +155,9 @@ const WaterYaadiIndex = ({
       <b
         style={{
           position: "absolute",
-          bottom: "-770px",
-          left: "35px",
-          fontSize: "23px",
+          bottom: "-470px",
+          left: "80px",
+          fontSize: "20px",
           fontWeight: "700",
           color: "black",
         }}
@@ -169,9 +171,9 @@ const WaterYaadiIndex = ({
       <b
         style={{
           position: "absolute",
-          bottom: "-805px",
-          left: "35px",
-          fontSize: "23px",
+          bottom: "-505px",
+          left: "80px",
+          fontSize: "20px",
           fontWeight: "700",
           color: "black",
         }}
