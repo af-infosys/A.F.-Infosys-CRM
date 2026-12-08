@@ -13,6 +13,7 @@ import driveRoutes from "./routes/driveRoutes.js";
 import BillRoutes from "./routes/billRoutes.js";
 import MeetingsRoutes from "./routes/meetingRoutes.js";
 import YaadiRoutes from "./routes/yaadiRoutes.js";
+import revenueRoutes from "./routes/revenueRoutes.js";
 
 let socket;
 let isConnected = false;
@@ -52,6 +53,7 @@ app.use("/api/images", driveRoutes);
 app.use("/api/bill-data", BillRoutes);
 app.use("/api/meetings", MeetingsRoutes);
 app.use("/api/yaadi", YaadiRoutes);
+app.use("/api/revenue", revenueRoutes);
 
 app.use("/api/account/income-category", IncomeCategoryRoutes);
 

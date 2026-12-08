@@ -1076,7 +1076,7 @@ const TaxRegister = () => {
                 width: "1700px",
                 paddingTop: "55px",
                 paddingLeft: "45px",
-                paddingRight: "0px",
+                paddingRight: "20px",
               }}
             >
               <div

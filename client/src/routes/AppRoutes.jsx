@@ -102,6 +102,7 @@ import WaterYaadiBillView from "../features/bill/WaterYaadiBillView";
 import WaterYaadi from "../features/survay/WaterYaadi";
 import ManageBills from "../features/bill/ManageBills";
 import WaterYaadiIndexReport from "../features/survay/WaterYaadiIndexReport";
+import ManageRevenueWorks from "../features/projects/ManageRevenueWorks";
 
 export default function AppRoutes() {
   const { user } = useAuth();
@@ -579,6 +580,15 @@ export default function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={["owner"]}>
                 <ManageWaterStatus />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="revenue"
+            element={
+              <ProtectedRoute allowedRoles={["owner"]}>
+                <ManageRevenueWorks />
               </ProtectedRoute>
             }
           />

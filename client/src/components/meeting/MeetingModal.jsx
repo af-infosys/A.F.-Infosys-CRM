@@ -5,7 +5,7 @@ const emptyForm = {
   taluka: "",
   district: "",
   date: "",
-  sarpanchEmail: "",
+  officeEmail: "",
   karmchariName: "",
   designation: "",
   mobileNumber: "",
