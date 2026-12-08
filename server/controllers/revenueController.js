@@ -1,17 +1,74 @@
 import { GoogleSheetService } from "./../config/crud.js";
 const sheet = new GoogleSheetService();
+import dotenv from "dotenv";
+dotenv.config();
+
+const SPREADSHEET_ID = process.env.GOOGLE_SHEET_ID;
+
+const parseSafe = (val, fallback = {}) => {
+  if (!val) return fallback;
+  if (typeof val === "object") return val;
+  try {
+    return JSON.parse(val);
+  } catch {
+    return fallback;
+  }
+};
+
+// Helper: Row ને clean JS object માં કન્વર્ટ કરે છે
+const formatRevenueRow = (row = []) => ({
+  _id: row[0] || "",
+  sheetId: row[0] || "",
+  spot: parseSafe(row[1], {}),
+  details: parseSafe(row[2], {}),
+  other: parseSafe(row[3], { status: "final" }),
+  createdBy: parseSafe(row[6], {}),
+  updatedBy: parseSafe(row[7], {}),
+});
+
+// Helper: sheet.read() kisi bhi format me data return kare, rows array safely nikalega
+const extractRows = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data?.values)) return response.data.values;
+  if (Array.isArray(response?.values)) return response.values;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
+
+// Helper: Already-fetched rows se agla unique Case No calculate karega
+const computeNextCaseNumber = (rows = []) => {
+  const currentYear = new Date().getFullYear();
+  let maxSeq = 0;
+
+  rows.forEach((row) => {
+    const spot = parseSafe(row?.[1], {});
+    if ((spot?.type || "").trim().toLowerCase() !== "revenue") return;
+
+    const idStr = String(row?.[0] || "").trim();
+    const match = idStr.match(/^(\d+)-RH-(\d{4})$/i);
+    if (match) {
+      const seq = Number(match[1]) || 0;
+      if (seq > maxSeq) maxSeq = seq;
+    } else {
+      maxSeq += 1;
+    }
+  });
+
+  const nextSeq = String(maxSeq + 1).padStart(3, "0");
+  return `${nextSeq}-RH-${currentYear}`;
+};
 
 // Helper: "Index" sheet me row[0] (sheetId) se agla unique Case No (e.g., 002-RH-2026) nikalega
 const getNextCaseNumber = async () => {
   const currentYear = new Date().getFullYear();
   //   const response = await sheets.spreadsheets.values.get({
-  //     spreadsheetId: SPREADSHEET_ID,
+  //     spreadsheetId: GOOGLE_SHEET_ID,
   //     range: "Index!A2:B",
   //   });
 
-  const response = await sheet.getAll(SPREADSHEET_ID, "Index");
+  const response = await sheet.read(SPREADSHEET_ID, "Index");
 
-  const rows = response.data.values || [];
+  const rows = response?.data?.values || [];
   let maxSeq = 0;
 
   rows.forEach((row) => {
@@ -114,22 +171,20 @@ export const addRevenueWork = async (req, res) => {
 };
 
 // 2. GET /api/revenue — Get All Revenue Works
+// 2. GET /api/revenue — Get All Revenue Works
 export const getAllRevenueWorks = async (req, res) => {
   try {
-    const response = await sheets.spreadsheets.values.get({
-      spreadsheetId: SPREADSHEET_ID,
-      range: "Index!A2:H",
-    });
+    const response = await sheet.read(SPREADSHEET_ID, "Index");
+    const rows = extractRows(response);
 
-    const rows = response.data.values || [];
     const revenueWorks = rows
       .filter((row) => {
-        const spot = parseSafe(row[1], {});
+        const spot = parseSafe(row?.[1], {});
         return (spot?.type || "").trim().toLowerCase() === "revenue";
       })
       .map(formatRevenueRow);
 
-    const nextCaseNo = await getNextCaseNumber();
+    const nextCaseNo = computeNextCaseNumber(rows);
 
     res.status(200).json({
       data: revenueWorks,

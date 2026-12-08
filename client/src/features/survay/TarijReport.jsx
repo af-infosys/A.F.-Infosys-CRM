@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import "./SurvayReport.scss";
 import apiPath from "../../isProduction";
 import jsPDF from "jspdf";
@@ -24,6 +24,16 @@ const commercialCategories = [
   "મોબાઈલ ટાવર",
   "પેટ્રોલ પંપ, ગેસ પંપ",
 ];
+
+const parseSafe = (val, fallback = {}) => {
+  if (!val) return fallback;
+  if (typeof val === "object") return val;
+  try {
+    return JSON.parse(val);
+  } catch {
+    return fallback;
+  }
+};
 
 /* ---------- helper ---------- */
 function isCommercialProperty(row) {
@@ -54,7 +64,35 @@ function isCommercialProperty(row) {
   return false;
 }
 
-const calculateTotal = (data = []) => {
+// Check if OV configuration explicitly sets Special Water Tax to 0
+const isOvSpecialWaterZero = (details = {}) => {
+  const candidates = [
+    details?.special_water,
+    details?.specialWater,
+    details?.specialWaterTax,
+    details?.taxes?.special_water,
+    details?.taxes?.specialWater,
+    details?.tax?.special_water,
+    details?.ov?.special_water,
+    details?.ov?.specialWater,
+  ];
+
+  return candidates.some(
+    (val) =>
+      val !== undefined &&
+      val !== null &&
+      String(val).trim() !== "" &&
+      Number(val) === 0,
+  );
+};
+
+const calculateTotal = (data = [], excludeSpecialWater = false) => {
+  const zeroSpecial = {
+    curr: 0,
+    prev: 0,
+    vasulat: { curr: 0, prev: 0 },
+  };
+
   return {
     houseTax: {
       curr: data.reduce((s, i) => s + Number(i[20] || 0), 0),
@@ -62,109 +100,101 @@ const calculateTotal = (data = []) => {
 
       vasulat: {
         curr: data.reduce(
-          (s, i) =>
-            s + Number(JSON.parse(i[24] || "{}")?.vasulat?.currtax || 0),
+          (s, i) => s + Number(parseSafe(i[24])?.vasulat?.currtax || 0),
           0,
         ),
         prev: data.reduce(
-          (s, i) =>
-            s + Number(JSON.parse(i[24] || "{}")?.vasulat?.prevtax || 0),
+          (s, i) => s + Number(parseSafe(i[24])?.vasulat?.prevtax || 0),
           0,
         ),
       },
     },
     waterTax: {
       curr: data.reduce(
-        (s, i) =>
-          s + Number(JSON.parse(i[21] || "{}")?.normal_water?.curr || 0),
+        (s, i) => s + Number(parseSafe(i[21])?.normal_water?.curr || 0),
         0,
       ),
       prev: data.reduce(
-        (s, i) =>
-          s + Number(JSON.parse(i[23] || "{}")?.normal_water?.prev || 0),
+        (s, i) => s + Number(parseSafe(i[23])?.normal_water?.prev || 0),
         0,
       ),
 
       vasulat: {
         curr: data.reduce(
-          (s, i) =>
-            s + Number(JSON.parse(i[21] || "{}")?.normal_water?.vasulat || 0),
+          (s, i) => s + Number(parseSafe(i[21])?.normal_water?.vasulat || 0),
           0,
         ),
         prev: data.reduce(
-          (s, i) =>
-            s + Number(JSON.parse(i[23] || "{}")?.normal_water?.vasulat || 0),
+          (s, i) => s + Number(parseSafe(i[23])?.normal_water?.vasulat || 0),
           0,
         ),
       },
     },
 
-    specialTax: {
-      curr: data.reduce(
-        (s, i) =>
-          s + Number(JSON.parse(i[21] || "{}")?.special_water?.curr || 0),
-        0,
-      ),
-      prev: data.reduce(
-        (s, i) =>
-          s + Number(JSON.parse(i[23] || "{}")?.special_water?.prev || 0),
-        0,
-      ),
+    specialTax: excludeSpecialWater
+      ? zeroSpecial
+      : {
+          curr: data.reduce(
+            (s, i) => s + Number(parseSafe(i[21])?.special_water?.curr || 0),
+            0,
+          ),
+          prev: data.reduce(
+            (s, i) => s + Number(parseSafe(i[23])?.special_water?.prev || 0),
+            0,
+          ),
 
-      vasulat: {
-        curr: data.reduce(
-          (s, i) =>
-            s + Number(JSON.parse(i[21] || "{}")?.special_water?.vasulat || 0),
-          0,
-        ),
-        prev: data.reduce(
-          (s, i) =>
-            s + Number(JSON.parse(i[23] || "{}")?.special_water?.vasulat || 0),
-          0,
-        ),
-      },
-    },
+          vasulat: {
+            curr: data.reduce(
+              (s, i) =>
+                s + Number(parseSafe(i[21])?.special_water?.vasulat || 0),
+              0,
+            ),
+            prev: data.reduce(
+              (s, i) =>
+                s + Number(parseSafe(i[23])?.special_water?.vasulat || 0),
+              0,
+            ),
+          },
+        },
 
     lightTax: {
       curr: data.reduce(
-        (s, i) => s + Number(JSON.parse(i[21] || "{}")?.light?.curr || 0),
+        (s, i) => s + Number(parseSafe(i[21])?.light?.curr || 0),
         0,
       ),
       prev: data.reduce(
-        (s, i) => s + Number(JSON.parse(i[23] || "{}")?.light?.prev || 0),
+        (s, i) => s + Number(parseSafe(i[23])?.light?.prev || 0),
         0,
       ),
 
       vasulat: {
         curr: data.reduce(
-          (s, i) => s + Number(JSON.parse(i[21] || "{}")?.light?.vasulat || 0),
+          (s, i) => s + Number(parseSafe(i[21])?.light?.vasulat || 0),
           0,
         ),
         prev: data.reduce(
-          (s, i) => s + Number(JSON.parse(i[23] || "{}")?.light?.vasulat || 0),
+          (s, i) => s + Number(parseSafe(i[23])?.light?.vasulat || 0),
           0,
         ),
       },
     },
     cleanTax: {
       curr: data.reduce(
-        (s, i) => s + Number(JSON.parse(i[21] || "{}")?.cleaning?.curr || 0),
+        (s, i) => s + Number(parseSafe(i[21])?.cleaning?.curr || 0),
         0,
       ),
       prev: data.reduce(
-        (s, i) => s + Number(JSON.parse(i[23] || "{}")?.cleaning?.prev || 0),
+        (s, i) => s + Number(parseSafe(i[23])?.cleaning?.prev || 0),
         0,
       ),
 
       vasulat: {
         curr: data.reduce(
-          (s, i) =>
-            s + Number(JSON.parse(i[21] || "{}")?.cleaning?.vasulat || 0),
+          (s, i) => s + Number(parseSafe(i[21])?.cleaning?.vasulat || 0),
           0,
         ),
         prev: data.reduce(
-          (s, i) =>
-            s + Number(JSON.parse(i[23] || "{}")?.cleaning?.vasulat || 0),
+          (s, i) => s + Number(parseSafe(i[23])?.cleaning?.vasulat || 0),
           0,
         ),
       },
@@ -234,12 +264,47 @@ const TarijReport = () => {
     );
   }, []);
 
+  const projectDetails = useMemo(
+    () => parseSafe(project?.details, {}),
+    [project],
+  );
+
+  const isSeperateWater =
+    projectDetails?.seperateWaterRegister === true ||
+    projectDetails?.seperateWaterRegister === "true" ||
+    projectDetails?.seperateWater === true ||
+    projectDetails?.seperatewater === true;
+
+  // Check raw special water tax total across all records
+  const rawSpecialWaterSum = useMemo(() => {
+    return records.reduce((sum, i) => {
+      const currObj = parseSafe(i[21])?.special_water || {};
+      const prevObj = parseSafe(i[23])?.special_water || {};
+      return (
+        sum +
+        Number(currObj.curr || 0) +
+        Number(prevObj.prev || 0) +
+        Number(currObj.vasulat || 0) +
+        Number(prevObj.vasulat || 0)
+      );
+    }, 0);
+  }, [records]);
+
+  // Hide Special Water Tax if:
+  // 1) Separate Water Register is true, OR
+  // 2) OV config sets special water tax = 0, OR
+  // 3) Calculated special water tax total is 0
+  const hideSpecialWater =
+    isSeperateWater ||
+    isOvSpecialWaterZero(projectDetails) ||
+    rawSpecialWaterSum === 0;
+
   const normalRecords = records.filter((r) => !isCommercialProperty(r));
   const commercialRecords = records.filter((r) => isCommercialProperty(r));
 
-  const totalAll = calculateTotal(records);
-  const totalNormal = calculateTotal(normalRecords);
-  const totalCommercial = calculateTotal(commercialRecords);
+  const totalAll = calculateTotal(records, hideSpecialWater);
+  const totalNormal = calculateTotal(normalRecords, hideSpecialWater);
+  const totalCommercial = calculateTotal(commercialRecords, hideSpecialWater);
 
   const addSectionToPDF = async (pdf, elementId, addNewPage = false) => {
     const element = document.getElementById(elementId);
@@ -259,7 +324,7 @@ const TarijReport = () => {
   const generatePDF = async () => {
     const pdf = new jsPDF("l", "pt", [912, 1500]);
 
-    if (project?.details?.seperatecommercial) {
+    if (projectDetails?.seperatecommercial) {
       await addSectionToPDF(pdf, "pdf-normal");
       await addSectionToPDF(pdf, "pdf-commercial", true);
       await addSectionToPDF(pdf, "pdf-total", true);
@@ -291,15 +356,22 @@ const TarijReport = () => {
       <br />
       <br />
 
-      {project?.details?.seperatecommercial ? (
-        <span className="text-green-600 font-bold">
-          COMMERCIAL SEPARATION ACTIVE
-        </span>
-      ) : (
-        <span className="text-gray-500">Standard Sort</span>
-      )}
+      <div className="flex flex-wrap items-center gap-4">
+        {projectDetails?.seperatecommercial ? (
+          <span className="text-green-600 font-bold">
+            COMMERCIAL SEPARATION ACTIVE
+          </span>
+        ) : (
+          <span className="text-gray-500">Standard Sort</span>
+        )}
 
-      <br />
+        {hideSpecialWater && (
+          <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+            ખાસ પાણી નળ વેરો Hidden (Separate Water / OV 0)
+          </span>
+        )}
+      </div>
+
       <br />
 
       <div
@@ -309,9 +381,8 @@ const TarijReport = () => {
           flexDirection: "column",
           gap: "30px",
         }}
-        // style={{ width: "1300px", padding: "20px", paddingLeft: "70px" }}
       >
-        {project?.details?.seperatecommercial ? (
+        {projectDetails?.seperatecommercial ? (
           <>
             <div
               id="pdf-normal"
@@ -328,6 +399,7 @@ const TarijReport = () => {
                 total={totalNormal}
                 length={normalRecords.length}
                 name="રહેણાંક મિલકત"
+                hideSpecialWater={hideSpecialWater}
               />
             </div>
 
@@ -346,6 +418,7 @@ const TarijReport = () => {
                 total={totalCommercial}
                 length={commercialRecords.length}
                 name="કોમર્શિયલ મિલકત"
+                hideSpecialWater={hideSpecialWater}
               />
             </div>
 
@@ -364,6 +437,7 @@ const TarijReport = () => {
                 total={totalAll}
                 length={records.length}
                 name="રહેણાંક મિલકત તથા કોમર્શિયલ મિલકત બન્ને"
+                hideSpecialWater={hideSpecialWater}
               />
             </div>
 
@@ -383,6 +457,7 @@ const TarijReport = () => {
                 length={normalRecords.length}
                 totalResidence={normalRecords?.length}
                 name={"ચાર્ટ તારીજ ૯/ડિ કુલ માંગણાં નો રહેણાંક મિલકતનો રિપોર્ટ"}
+                hideSpecialWater={hideSpecialWater}
               />
             </div>
 
@@ -404,6 +479,7 @@ const TarijReport = () => {
                 name={
                   "ચાર્ટ તારીજ ૯/ડિ કુલ માંગણાં નો કોમર્શિયલ મિલકતનો રિપોર્ટ"
                 }
+                hideSpecialWater={hideSpecialWater}
               />
             </div>
 
@@ -425,6 +501,7 @@ const TarijReport = () => {
                 name={
                   "ચાર્ટ તારીજ ૯/ડિ કુલ માંગણાં નો રહેણાંક તથા કોમર્શિયલ (બન્નેનો રિપોર્ટ)"
                 }
+                hideSpecialWater={hideSpecialWater}
               />
             </div>
           </>
@@ -445,6 +522,7 @@ const TarijReport = () => {
                 total={totalAll}
                 length={records.length}
                 name=""
+                hideSpecialWater={hideSpecialWater}
               />
             </div>
 
@@ -460,10 +538,11 @@ const TarijReport = () => {
             >
               <TarijChart
                 project={project}
-                total={totalNormal}
-                length={normalRecords.length}
+                total={totalAll}
+                length={records.length}
                 totalResidence={records?.length}
                 name={"ચાર્ટ તારીજ કુલ માંગણાં નો રિપોર્ટ (તારીજ)"}
+                hideSpecialWater={hideSpecialWater}
               />
             </div>
           </>

@@ -102,7 +102,8 @@ import WaterYaadiBillView from "../features/bill/WaterYaadiBillView";
 import WaterYaadi from "../features/survay/WaterYaadi";
 import ManageBills from "../features/bill/ManageBills";
 import WaterYaadiIndexReport from "../features/survay/WaterYaadiIndexReport";
-import ManageRevenueWorks from "../features/projects/ManageRevenueWorks";
+import ManageRevenueWorks from "../features/services/ManageRevenueWorks";
+import RevenueWorkForm from "../features/services/RevenueWorkForm";
 
 export default function AppRoutes() {
   const { user } = useAuth();
@@ -555,12 +556,43 @@ export default function AppRoutes() {
         <Route path="/services">
           <Route path="new" element={<AddService />} />
           <Route path="add">
+            <Route
+              path="revenue"
+              element={
+                <ProtectedRoute allowedRoles={["owner"]}>
+                  <RevenueWorkForm />
+                </ProtectedRoute>
+              }
+            />
+
             <Route path="akarni" element={<AddAkarni />} />
           </Route>
 
           <Route path="manage">
             <Route index element={<ManageService />} />
+
+            <Route
+              path="revenue"
+              element={
+                <ProtectedRoute allowedRoles={["owner"]}>
+                  <ManageRevenueWorks />
+                </ProtectedRoute>
+              }
+            />
             <Route path="akarni" element={<ManageAkarni />} />
+          </Route>
+
+          <Route path="edit">
+            <Route
+              path="revenue/:id"
+              element={
+                <ProtectedRoute allowedRoles={["owner"]}>
+                  <RevenueWorkForm />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="akarni" element={<AddAkarni />} />
           </Route>
         </Route>
 
@@ -580,15 +612,6 @@ export default function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={["owner"]}>
                 <ManageWaterStatus />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="revenue"
-            element={
-              <ProtectedRoute allowedRoles={["owner"]}>
-                <ManageRevenueWorks />
               </ProtectedRoute>
             }
           />

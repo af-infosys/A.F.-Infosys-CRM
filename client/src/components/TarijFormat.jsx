@@ -1,8 +1,24 @@
 import React from "react";
 import toGujaratiNumber from "./toGujaratiNumber";
 
-const TarijFormat = ({ project, total, length, loading, error, name }) => {
-  console.log(total);
+const TarijFormat = ({
+  project,
+  total,
+  length,
+  loading,
+  error,
+  name,
+  hideSpecialWater = false,
+}) => {
+  const spPrev = hideSpecialWater ? 0 : total?.specialTax?.prev || 0;
+  const spCurr = hideSpecialWater ? 0 : total?.specialTax?.curr || 0;
+  const spVasPrev = hideSpecialWater
+    ? 0
+    : total?.specialTax?.vasulat?.prev || 0;
+  const spVasCurr = hideSpecialWater
+    ? 0
+    : total?.specialTax?.vasulat?.curr || 0;
+
   return (
     <div id="pdf-content-wrapper" className="watermark">
       <h1
@@ -91,7 +107,6 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                 className="th"
                 rowSpan="2"
                 style={{
-                  // minWidth: "100px",
                   background: "transparent",
                   color: "#000",
                 }}
@@ -102,7 +117,7 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
 
             <tr>
               {Array.from({ length: 4 }).map((_, index) => (
-                <>
+                <React.Fragment key={index}>
                   <th
                     className="th"
                     style={{ background: "transparent", color: "#000" }}
@@ -123,13 +138,12 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   >
                     <span className="formatting">કુલ</span>
                   </th>
-                </>
+                </React.Fragment>
               ))}
             </tr>
 
             {/* Index Start */}
             <tr>
-              {/* 1 to 14 th for index */}
               {Array.from({ length: 14 }).map((_, index) => (
                 <th
                   className="text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -160,12 +174,7 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   <td className="td">
                     <span className="formatting">ઘર વેરો</span>
                   </td>
-                  <td
-                    className="td"
-                    style={{
-                      minWidth: "70px",
-                    }}
-                  >
+                  <td className="td" style={{ minWidth: "70px" }}>
                     <span className="formatting">
                       {toGujaratiNumber(total?.houseTax?.prev || " ", 1)}
                     </span>
@@ -185,12 +194,7 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                     </span>
                   </td>
 
-                  <td
-                    className="td"
-                    style={{
-                      minWidth: "70px",
-                    }}
-                  >
+                  <td className="td" style={{ minWidth: "70px" }}>
                     <span className="formatting">
                       {toGujaratiNumber(
                         total?.houseTax?.vasulat?.prev || " ",
@@ -198,12 +202,7 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                       )}
                     </span>
                   </td>
-                  <td
-                    className="td"
-                    style={{
-                      minWidth: "70px",
-                    }}
-                  >
+                  <td className="td" style={{ minWidth: "70px" }}>
                     <span className="formatting">
                       {toGujaratiNumber(
                         total?.houseTax?.vasulat?.curr || " ",
@@ -211,12 +210,7 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                       )}
                     </span>
                   </td>
-                  <td
-                    className="td"
-                    style={{
-                      minWidth: "70px",
-                    }}
-                  >
+                  <td className="td" style={{ minWidth: "70px" }}>
                     <span className="formatting">
                       {toGujaratiNumber(
                         (total?.houseTax?.vasulat?.prev || 0) +
@@ -236,12 +230,7 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                     <span className="formatting"> </span>
                   </td>
 
-                  <td
-                    className="td"
-                    style={{
-                      minWidth: "70px",
-                    }}
-                  >
+                  <td className="td" style={{ minWidth: "70px" }}>
                     <span className="formatting">
                       {toGujaratiNumber(
                         total?.houseTax?.prev -
@@ -375,108 +364,112 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   </td>
                 </tr>
 
-                <tr>
-                  <td className="td">
-                    <span className="formatting">{toGujaratiNumber(3)}</span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting">ખાસ પાણી વેરો</span>
-                  </td>
+                {!hideSpecialWater && (
+                  <tr>
+                    <td className="td">
+                      <span className="formatting">{toGujaratiNumber(3)}</span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting">ખાસ પાણી વેરો</span>
+                    </td>
 
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(total?.specialTax?.prev || " ", 1)}
-                    </span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(total?.specialTax?.curr || " ", 1)}
-                    </span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(
-                        (total?.specialTax?.prev || 0) +
-                          (total?.specialTax?.curr || 0),
-                        1,
-                      )}
-                    </span>
-                  </td>
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(total?.specialTax?.prev || " ", 1)}
+                      </span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(total?.specialTax?.curr || " ", 1)}
+                      </span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(
+                          (total?.specialTax?.prev || 0) +
+                            (total?.specialTax?.curr || 0),
+                          1,
+                        )}
+                      </span>
+                    </td>
 
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(
-                        total?.specialTax?.vasulat?.prev || " ",
-                        1,
-                      )}
-                    </span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(
-                        total?.specialTax?.vasulat?.curr || " ",
-                        1,
-                      )}
-                    </span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(
-                        (total?.specialTax?.vasulat?.prev || 0) +
-                          (total?.specialTax?.vasulat?.curr || 0),
-                        1,
-                      )}
-                    </span>
-                  </td>
-
-                  <td className="td">
-                    <span className="formatting"> </span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting"> </span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting"> </span>
-                  </td>
-
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(
-                        total?.specialTax?.prev -
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(
                           total?.specialTax?.vasulat?.prev || " ",
-                        1,
-                      )}
-                    </span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(
-                        total?.specialTax?.curr -
+                          1,
+                        )}
+                      </span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(
                           total?.specialTax?.vasulat?.curr || " ",
-                        1,
-                      )}
-                    </span>
-                  </td>
-                  <td className="td">
-                    <span className="formatting">
-                      {toGujaratiNumber(
-                        (total?.specialTax?.prev -
-                          total?.specialTax?.vasulat?.prev || 0) +
-                          (total?.specialTax?.curr -
-                            total?.specialTax?.vasulat?.curr || 0),
-                        1,
-                      )}
-                    </span>
-                  </td>
+                          1,
+                        )}
+                      </span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(
+                          (total?.specialTax?.vasulat?.prev || 0) +
+                            (total?.specialTax?.vasulat?.curr || 0),
+                          1,
+                        )}
+                      </span>
+                    </td>
 
-                  <td className="td">
-                    <span className="formatting"> </span>
-                  </td>
-                </tr>
+                    <td className="td">
+                      <span className="formatting"> </span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting"> </span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting"> </span>
+                    </td>
+
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(
+                          total?.specialTax?.prev -
+                            total?.specialTax?.vasulat?.prev || " ",
+                          1,
+                        )}
+                      </span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(
+                          total?.specialTax?.curr -
+                            total?.specialTax?.vasulat?.curr || " ",
+                          1,
+                        )}
+                      </span>
+                    </td>
+                    <td className="td">
+                      <span className="formatting">
+                        {toGujaratiNumber(
+                          (total?.specialTax?.prev -
+                            total?.specialTax?.vasulat?.prev || 0) +
+                            (total?.specialTax?.curr -
+                              total?.specialTax?.vasulat?.curr || 0),
+                          1,
+                        )}
+                      </span>
+                    </td>
+
+                    <td className="td">
+                      <span className="formatting"> </span>
+                    </td>
+                  </tr>
+                )}
 
                 <tr>
                   <td className="td">
-                    <span className="formatting">{toGujaratiNumber(4)}</span>
+                    <span className="formatting">
+                      {toGujaratiNumber(hideSpecialWater ? 3 : 4)}
+                    </span>
                   </td>
                   <td className="td">
                     <span className="formatting">લાઈટ વેરો</span>
@@ -575,7 +568,9 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
 
                 <tr>
                   <td className="td">
-                    <span className="formatting">{toGujaratiNumber(5)}</span>
+                    <span className="formatting">
+                      {toGujaratiNumber(hideSpecialWater ? 4 : 5)}
+                    </span>
                   </td>
                   <td className="td">
                     <span className="formatting">સફાઈ વેરો</span>
@@ -612,7 +607,7 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   <td className="td">
                     <span className="formatting">
                       {toGujaratiNumber(
-                        total?.cleanTax?.vasulat.curr || " ",
+                        total?.cleanTax?.vasulat?.curr || " ",
                         1,
                       )}
                     </span>
@@ -686,11 +681,11 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   <td className="td">
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
-                        total?.houseTax?.prev +
-                          total?.waterTax?.prev +
-                          total?.specialTax?.prev +
-                          total?.lightTax?.prev +
-                          total?.cleanTax?.prev || "",
+                        (total?.houseTax?.prev || 0) +
+                          (total?.waterTax?.prev || 0) +
+                          spPrev +
+                          (total?.lightTax?.prev || 0) +
+                          (total?.cleanTax?.prev || 0) || "",
                         1,
                       )}
                     </span>
@@ -698,11 +693,11 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   <td className="td">
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
-                        total?.houseTax?.curr +
-                          total?.waterTax?.curr +
-                          total?.specialTax?.curr +
-                          total?.lightTax?.curr +
-                          total?.cleanTax?.curr || "",
+                        (total?.houseTax?.curr || 0) +
+                          (total?.waterTax?.curr || 0) +
+                          spCurr +
+                          (total?.lightTax?.curr || 0) +
+                          (total?.cleanTax?.curr || 0) || "",
                         1,
                       )}
                     </span>
@@ -710,16 +705,16 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   <td className="td">
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
-                        total?.houseTax?.curr +
-                          total?.waterTax?.curr +
-                          total?.specialTax?.curr +
-                          total?.lightTax?.curr +
-                          total?.cleanTax?.curr +
-                          total?.houseTax?.prev +
-                          total?.waterTax?.prev +
-                          total?.specialTax?.prev +
-                          total?.lightTax?.prev +
-                          total?.cleanTax?.prev || "",
+                        (total?.houseTax?.curr || 0) +
+                          (total?.waterTax?.curr || 0) +
+                          spCurr +
+                          (total?.lightTax?.curr || 0) +
+                          (total?.cleanTax?.curr || 0) +
+                          (total?.houseTax?.prev || 0) +
+                          (total?.waterTax?.prev || 0) +
+                          spPrev +
+                          (total?.lightTax?.prev || 0) +
+                          (total?.cleanTax?.prev || 0) || "",
                         1,
                       )}
                     </span>
@@ -728,11 +723,11 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   <td className="td">
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
-                        total?.houseTax?.vasulat?.prev +
-                          total?.waterTax?.vasulat?.prev +
-                          total?.specialTax?.vasulat?.prev +
-                          total?.lightTax?.vasulat?.prev +
-                          total?.cleanTax?.vasulat?.prev || "",
+                        (total?.houseTax?.vasulat?.prev || 0) +
+                          (total?.waterTax?.vasulat?.prev || 0) +
+                          spVasPrev +
+                          (total?.lightTax?.vasulat?.prev || 0) +
+                          (total?.cleanTax?.vasulat?.prev || 0) || "",
                         1,
                       )}
                     </span>
@@ -740,11 +735,11 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   <td className="td">
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
-                        total?.houseTax?.vasulat?.curr +
-                          total?.waterTax?.vasulat?.curr +
-                          total?.specialTax?.vasulat?.curr +
-                          total?.lightTax?.vasulat?.curr +
-                          total?.cleanTax?.vasulat?.curr || "",
+                        (total?.houseTax?.vasulat?.curr || 0) +
+                          (total?.waterTax?.vasulat?.curr || 0) +
+                          spVasCurr +
+                          (total?.lightTax?.vasulat?.curr || 0) +
+                          (total?.cleanTax?.vasulat?.curr || 0) || "",
                         1,
                       )}
                     </span>
@@ -752,16 +747,16 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                   <td className="td">
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
-                        total?.houseTax?.vasulat?.curr +
-                          total?.waterTax?.vasulat?.curr +
-                          total?.specialTax?.vasulat?.curr +
-                          total?.lightTax?.vasulat?.curr +
-                          total?.cleanTax?.vasulat?.curr +
-                          total?.houseTax?.vasulat?.prev +
-                          total?.waterTax?.vasulat?.prev +
-                          total?.specialTax?.vasulat?.prev +
-                          total?.lightTax?.vasulat?.prev +
-                          total?.cleanTax?.vasulat?.prev || "",
+                        (total?.houseTax?.vasulat?.curr || 0) +
+                          (total?.waterTax?.vasulat?.curr || 0) +
+                          spVasCurr +
+                          (total?.lightTax?.vasulat?.curr || 0) +
+                          (total?.cleanTax?.vasulat?.curr || 0) +
+                          (total?.houseTax?.vasulat?.prev || 0) +
+                          (total?.waterTax?.vasulat?.prev || 0) +
+                          spVasPrev +
+                          (total?.lightTax?.vasulat?.prev || 0) +
+                          (total?.cleanTax?.vasulat?.prev || 0) || "",
                         1,
                       )}
                     </span>
@@ -787,18 +782,18 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
                         Number(
-                          total?.houseTax?.prev +
-                            total?.waterTax?.prev +
-                            total?.specialTax?.prev +
-                            total?.lightTax?.prev +
-                            total?.cleanTax?.prev,
+                          (total?.houseTax?.prev || 0) +
+                            (total?.waterTax?.prev || 0) +
+                            spPrev +
+                            (total?.lightTax?.prev || 0) +
+                            (total?.cleanTax?.prev || 0),
                         ) -
                           Number(
-                            total?.houseTax?.vasulat?.prev +
-                              total?.waterTax?.vasulat?.prev +
-                              total?.specialTax?.vasulat?.prev +
-                              total?.lightTax?.vasulat?.prev +
-                              total?.cleanTax?.vasulat?.prev,
+                            (total?.houseTax?.vasulat?.prev || 0) +
+                              (total?.waterTax?.vasulat?.prev || 0) +
+                              spVasPrev +
+                              (total?.lightTax?.vasulat?.prev || 0) +
+                              (total?.cleanTax?.vasulat?.prev || 0),
                           ) || "",
                         1,
                       )}
@@ -808,18 +803,18 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
                         Number(
-                          total?.houseTax?.curr +
-                            total?.waterTax?.curr +
-                            total?.specialTax?.curr +
-                            total?.lightTax?.curr +
-                            total?.cleanTax?.curr,
+                          (total?.houseTax?.curr || 0) +
+                            (total?.waterTax?.curr || 0) +
+                            spCurr +
+                            (total?.lightTax?.curr || 0) +
+                            (total?.cleanTax?.curr || 0),
                         ) -
                           Number(
-                            total?.houseTax?.vasulat?.curr +
-                              total?.waterTax?.vasulat?.curr +
-                              total?.specialTax?.vasulat?.curr +
-                              total?.lightTax?.vasulat?.curr +
-                              total?.cleanTax?.vasulat?.curr,
+                            (total?.houseTax?.vasulat?.curr || 0) +
+                              (total?.waterTax?.vasulat?.curr || 0) +
+                              spVasCurr +
+                              (total?.lightTax?.vasulat?.curr || 0) +
+                              (total?.cleanTax?.vasulat?.curr || 0),
                           ) || "",
                         1,
                       )}
@@ -829,28 +824,28 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                     <span className="formatting" style={{ fontWeight: "700" }}>
                       {toGujaratiNumber(
                         Number(
-                          total?.houseTax?.curr +
-                            total?.waterTax?.curr +
-                            total?.specialTax?.curr +
-                            total?.lightTax?.curr +
-                            total?.cleanTax?.curr +
-                            total?.houseTax?.prev +
-                            total?.waterTax?.prev +
-                            total?.specialTax?.prev +
-                            total?.lightTax?.prev +
-                            total?.cleanTax?.prev,
+                          (total?.houseTax?.curr || 0) +
+                            (total?.waterTax?.curr || 0) +
+                            spCurr +
+                            (total?.lightTax?.curr || 0) +
+                            (total?.cleanTax?.curr || 0) +
+                            (total?.houseTax?.prev || 0) +
+                            (total?.waterTax?.prev || 0) +
+                            spPrev +
+                            (total?.lightTax?.prev || 0) +
+                            (total?.cleanTax?.prev || 0),
                         ) -
                           Number(
-                            total?.houseTax?.vasulat?.curr +
-                              total?.waterTax?.vasulat?.curr +
-                              total?.specialTax?.vasulat?.curr +
-                              total?.lightTax?.vasulat?.curr +
-                              total?.cleanTax?.vasulat?.curr +
-                              total?.houseTax?.vasulat?.prev +
-                              total?.waterTax?.vasulat?.prev +
-                              total?.specialTax?.vasulat?.prev +
-                              total?.lightTax?.vasulat?.prev +
-                              total?.cleanTax?.vasulat?.prev,
+                            (total?.houseTax?.vasulat?.curr || 0) +
+                              (total?.waterTax?.vasulat?.curr || 0) +
+                              spVasCurr +
+                              (total?.lightTax?.vasulat?.curr || 0) +
+                              (total?.cleanTax?.vasulat?.curr || 0) +
+                              (total?.houseTax?.vasulat?.prev || 0) +
+                              (total?.waterTax?.vasulat?.prev || 0) +
+                              spVasPrev +
+                              (total?.lightTax?.vasulat?.prev || 0) +
+                              (total?.cleanTax?.vasulat?.prev || 0),
                           ) || "",
                         1,
                       )}
@@ -865,10 +860,12 @@ const TarijFormat = ({ project, total, length, loading, error, name }) => {
                 </tr>
               </>
             ) : (
-              <p>Loading house tax data... </p> // Or some other placeholder
+              <tr>
+                <td colSpan="15" className="td text-center">
+                  Loading house tax data...
+                </td>
+              </tr>
             )}
-            {/* </>
-              ))} */}
 
             {length === 0 && !loading && !error && (
               <tr>
