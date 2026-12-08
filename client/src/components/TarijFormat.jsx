@@ -31,11 +31,11 @@ const TarijFormat = ({
       </h1>
 
       <div className="location-info-visible" style={{ paddingInline: "50px" }}>
-        <h3>ગામ: {project?.spot?.gaam}</h3>
+        <h2 style={{ fontSize: "20px" }}>ગામ: {project?.spot?.gaam}</h2>
 
-        <h3>તાલુકો: {project?.spot?.taluka}</h3>
+        <h3 style={{ fontSize: "20px" }}>તાલુકો: {project?.spot?.taluka}</h3>
 
-        <h3>જિલ્લો: {project?.spot?.district}</h3>
+        <h3 style={{ fontSize: "20px" }}>જિલ્લો: {project?.spot?.district}</h3>
       </div>
 
       <div className="table-responsive">

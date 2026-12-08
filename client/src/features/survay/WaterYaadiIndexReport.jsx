@@ -809,14 +809,18 @@ const WaterYaadiIndexReport = () => {
                         ? "(કોમર્શિયલ)"
                         : item?.isCommercial === false
                           ? "(રહેણાંક)"
-                          : ""}
+                          : ""}{" "}
+                      - સને{" "}
+                      {projectDetails?.akaraniYear ||
+                        projectDetails?.taxYear ||
+                        "૨૦૨૫/૨૬"}
                     </h1>
-                    <h2 className="subheading">
+                    {/* <h2 className="subheading">
                       સને{" "}
                       {projectDetails?.akaraniYear ||
                         projectDetails?.taxYear ||
                         "૨૦૨૫/૨૬"}
-                    </h2>
+                    </h2> */}
 
                     <span
                       // className="page-numberN"

@@ -24,11 +24,11 @@ const WaterTarijFormat = ({
       </h1>
 
       <div className="location-info-visible" style={{ paddingInline: "50px" }}>
-        <h3>ગામ: {project?.spot?.gaam}</h3>
+        <h2 style={{ fontSize: "20px" }}>ગામ: {project?.spot?.gaam}</h2>
 
-        <h3>તાલુકો: {project?.spot?.taluka}</h3>
+        <h3 style={{ fontSize: "20px" }}>તાલુકો: {project?.spot?.taluka}</h3>
 
-        <h3>જિલ્લો: {project?.spot?.district}</h3>
+        <h3 style={{ fontSize: "20px" }}>જિલ્લો: {project?.spot?.district}</h3>
       </div>
 
       <div className="table-responsive">
@@ -288,20 +288,20 @@ const WaterTarijFormat = ({
         className="location-info-visible"
         style={{ paddingInline: "50px", paddingTop: "10px" }}
       >
-        <h3>કુલ મિલ્કતની સંખ્યા: {toGujaratiNumber(total?.totalCount)}</h3>
+        {/* <h3>કુલ મિલ્કતની સંખ્યા: {toGujaratiNumber(total?.totalCount)}</h3>
 
-        <h3>કુલ પહોચની સંખ્યા: {toGujaratiNumber(total?.receiptCount)}</h3>
+        <h3>કુલ પહોચની સંખ્યા: {toGujaratiNumber(total?.receiptCount)}</h3> */}
 
         <h3>કુલ નળની સંખ્યા: {toGujaratiNumber(totalTabConn)}</h3>
 
-        <h3>
+        {/* <h3>
           વેરો લેવા પાત્ર મિલ્કતની સંખ્યા: {toGujaratiNumber(total?.countTax)}
         </h3>
 
         <h3>
           અન્ય મિલ્કત વેરો ન લેવાની મિલકતની સંખ્યા:{" "}
           {toGujaratiNumber(total?.totalCount - total?.countTax)}
-        </h3>
+        </h3> */}
       </div>
 
       <div

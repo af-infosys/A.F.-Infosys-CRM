@@ -833,8 +833,8 @@ const IndexReport = () => {
                     className="heading"
                     style={{ fontSize: "16px", paddingTop: "5px" }}
                   >
-                    Index Book - (પાનોત્રી બુક) ક, ખ, ગ, પ્રમાણે <br /> ખાસ પાણી
-                    નળ વેરા રજીસ્ટર{" "}
+                    Index Book - (પાનોત્રી બુક) ક, ખ, ગ, પ્રમાણે - ખાસ પાણી નળ
+                    વેરા રજીસ્ટર{" "}
                     {item?.isCommercial
                       ? "(કોમર્શિયલ)"
                       : item?.isCommercial === false
@@ -842,7 +842,9 @@ const IndexReport = () => {
                         : ""}
                   </h1>
                   <h2 className="subheading">
-                    સને {project?.details?.taxYear || "૨૦૨૫/૨૬"}
+                    ગ્રામ્ય જળ અને સ્વચ્છતા સમિતિ સને :-{" "}
+                    {project?.details?.taxYear || "2025/26"} સને{" "}
+                    {project?.details?.taxYear || "૨૦૨૫/૨૬"}
                   </h2>
 
                   <span

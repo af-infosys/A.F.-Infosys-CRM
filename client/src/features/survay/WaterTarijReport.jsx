@@ -399,7 +399,7 @@ const WaterTarijReport = () => {
               />
             </div>
 
-            <div
+            {/* <div
               id="pdf-res-chart"
               style={{
                 width: "1300px",
@@ -420,9 +420,9 @@ const WaterTarijReport = () => {
                 )}
                 name={"ચાર્ટ તારીજ ૯/ડિ કુલ માંગણાં નો રહેણાંક મિલકતનો રિપોર્ટ"}
               />
-            </div>
+            </div> */}
 
-            <div
+            {/* <div
               id="pdf-com-chart"
               style={{
                 width: "1300px",
@@ -445,9 +445,9 @@ const WaterTarijReport = () => {
                   "ચાર્ટ તારીજ ૯/ડિ કુલ માંગણાં નો કોમર્શિયલ મિલકતનો રિપોર્ટ"
                 }
               />
-            </div>
+            </div> */}
 
-            <div
+            {/* <div
               id="pdf-chart"
               style={{
                 width: "1300px",
@@ -470,7 +470,7 @@ const WaterTarijReport = () => {
                   "ચાર્ટ તારીજ ૯/ડિ કુલ માંગણાં નો રહેણાંક તથા કોમર્શિયલ (બન્નેનો રિપોર્ટ)"
                 }
               />
-            </div>
+            </div> */}
           </>
         ) : (
           <>
@@ -496,7 +496,7 @@ const WaterTarijReport = () => {
               />
             </div>
 
-            <div
+            {/* <div
               id="pdf-chart"
               style={{
                 width: "1300px",
@@ -517,7 +517,7 @@ const WaterTarijReport = () => {
                 )}
                 name={"ચાર્ટ તારીજ કુલ માંગણાં નો રિપોર્ટ (તારીજ)"}
               />
-            </div>
+            </div> */}
           </>
         )}
       </div>
