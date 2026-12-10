@@ -1075,7 +1075,7 @@ const TaxRegister = () => {
               style={{
                 width: "1700px",
                 paddingTop: "55px",
-                paddingLeft: "45px",
+                paddingLeft: "55px",
                 paddingRight: "20px",
               }}
             >
@@ -1087,9 +1087,10 @@ const TaxRegister = () => {
                   <span
                     className="page-number"
                     style={{
-                      fontSize: "20px",
+                      fontSize: "18px",
                       transform: "translate(80px, 42px)",
                       color: "#000",
+                      fontWeight: "600",
                     }}
                   >
                     પાના નં. {toGujaratiNumber(item.pageIndex + 1)}
@@ -1108,7 +1109,7 @@ const TaxRegister = () => {
                     style={{
                       fontSize: "18px",
                       paddingInline: "50px",
-                      marginTop: "5px",
+                      marginTop: "-10px",
                     }}
                   >
                     <span>ગામ:- {project?.spot?.gaam}</span>
@@ -1120,7 +1121,7 @@ const TaxRegister = () => {
                 <table
                   className="report-table tax-register-table"
                   id="pdff"
-                  style={{ background: "transparent" }}
+                  style={{ background: "transparent", marginTop: "-10px" }}
                 >
                   <thead className="thead">
                     <tr>
@@ -1238,7 +1239,7 @@ const TaxRegister = () => {
                       >
                         <span
                           className="formatting"
-                          style={{ fontSize: "12px" }}
+                          style={{ fontSize: "12px", lineHeight: "0.7" }}
                         >
                           ગઈ સાલના જાદે
                         </span>

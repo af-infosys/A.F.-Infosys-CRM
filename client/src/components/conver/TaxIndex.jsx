@@ -21,29 +21,6 @@ const TaxIndex = ({
   fromStart = 0,
   toEnd = 0,
 }) => {
-  // Houses
-  // const housesPerBundle = nop * 100;
-
-  // const startHouseIndex = (part - 1) * housesPerBundle;
-  // const remainingHouses = totalHoouse - startHouseIndex;
-
-  // const registerHouseCount =
-  //   remainingHouses >= housesPerBundle
-  //     ? housesPerBundle
-  //     : Math.max(remainingHouses, 0);
-
-  // // Pages Range
-  // const isLastBundle = remainingHouses <= housesPerBundle;
-
-  // const pagesInThisBundle = isLastBundle
-  //   ? Math.ceil(registerHouseCount / nop)
-  //   : 100;
-
-  // const startPage = (part - 1) * 100 + 1;
-  // const endPage = startPage + pagesInThisBundle - 1;
-
-  // const pageRange = `${startPage} થી ${endPage}`;
-
   return (
     <div
       style={{
@@ -53,49 +30,6 @@ const TaxIndex = ({
         paddingLeft: "0",
       }}
     >
-      {/* -------------------- 1. Top Header (Village, Taluka, District) -------------------- */}
-
-      {/* <img
-        src={WaleImage}
-        style={{
-          position: "absolute",
-          top: "-50px",
-          right: "-40px",
-          height: "calc(100% + 20px + 100px)",
-        }}
-      />
-
-      <img
-        src={WaleImage}
-        style={{
-          position: "absolute",
-          top: "-50px",
-          left: "-35px",
-          height: "calc(100% + 20px + 100px)",
-          transform: "scaleX(-1)",
-        }}
-      />
-
-      <img
-        src={WaleImage2}
-        style={{
-          position: "absolute",
-          top: "-50px",
-          left: "10px",
-          width: "calc(100% - 20px)",
-        }}
-      />
-
-      <img
-        src={WaleImage2}
-        style={{
-          position: "absolute",
-          bottom: "-70px",
-          left: "10px",
-          width: "calc(100% - 20px)",
-        }}
-      /> */}
-
       <img
         src={ContentImage}
         style={{

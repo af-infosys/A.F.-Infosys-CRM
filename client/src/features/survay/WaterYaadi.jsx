@@ -955,7 +955,7 @@ const WaterYaadi = () => {
                   className={`report-page shadow-md ${project?.other?.status === "completed" ? "cover-bg" : ""}`}
                   style={legalVerticalPageStyle}
                 >
-                  {project?.other?.status === "completed" ? (
+                  {/* {project?.other?.status === "completed" ? (
                     <WaterYaadiIndex
                       key={idx}
                       title={item?.name}
@@ -970,22 +970,22 @@ const WaterYaadi = () => {
                       fromStart={item.fromStart}
                       toEnd={item.toEnd}
                     />
-                  ) : (
-                    <WaterYaadiIndexRaw
-                      key={idx}
-                      title={item?.name}
-                      part={item.bundle}
-                      project={project}
-                      totalHoouse={tapRecords.length}
-                      commercial={item.commercial}
-                      coverProperties={item.coverProperties}
-                      pageFrom={item.pageFrom}
-                      pageTo={item.pageTo}
-                      totalNormalBundles={item.totalNormalBundles || 0}
-                      fromStart={item.fromStart}
-                      toEnd={item.toEnd}
-                    />
-                  )}
+                  ) : ( */}
+                  <WaterYaadiIndexRaw
+                    key={idx}
+                    title={item?.name}
+                    part={item.bundle}
+                    project={project}
+                    totalHoouse={tapRecords.length}
+                    commercial={item.commercial}
+                    coverProperties={item.coverProperties}
+                    pageFrom={item.pageFrom}
+                    pageTo={item.pageTo}
+                    totalNormalBundles={item.totalNormalBundles || 0}
+                    fromStart={item.fromStart}
+                    toEnd={item.toEnd}
+                  />
+                  {/* )} */}
                 </div>
               );
             }

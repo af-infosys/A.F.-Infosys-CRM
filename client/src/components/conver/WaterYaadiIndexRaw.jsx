@@ -34,7 +34,7 @@ const WaterYaadiIndexRaw = ({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: "224px 70px 40px 70px",
+        padding: "50px 70px 40px 70px",
         margin: 0,
         boxSizing: "border-box",
       }}
@@ -80,21 +80,21 @@ const WaterYaadiIndexRaw = ({
           }}
         >
           <div
-            className="text-left text-blue-700"
+            className="text-left text-black"
             style={{ whiteSpace: "nowrap" }}
           >
             <span className="font-bold">મોજે : </span>-{" "}
             {project?.spot?.gaam || "..."}
           </div>
           <div
-            className="text-center text-blue-700"
+            className="text-center text-black"
             style={{ whiteSpace: "nowrap" }}
           >
             <span className="font-bold">તાલુકો : </span>-{" "}
             {project?.spot?.taluka || "..."}
           </div>
           <div
-            className="text-right text-blue-700"
+            className="text-right text-black"
             style={{ whiteSpace: "nowrap" }}
           >
             <span className="font-bold">જીલ્લો : </span>-{" "}
@@ -202,20 +202,20 @@ const WaterYaadiIndexRaw = ({
               >
                 <p style={{ margin: 0 }}>
                   E-mail :{" "}
-                  <span className="text-blue-600">af.infosys146@gmail.com</span>
+                  <span className="text-black">af.infosys146@gmail.com</span>
                 </p>
                 <a
                   href="https://www.afinfosys.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="text-black hover:underline"
                 >
                   www.afinfosys.com
                 </a>
               </div>
 
               <div
-                className="flex flex-wrap justify-start font-extrabold text-blue-900"
+                className="flex flex-wrap justify-start font-extrabold text-black"
                 style={{ gap: "10px", marginTop: "6px", fontSize: "17px" }}
               >
                 <p style={{ margin: 0 }}>શાહિદ કાલવા : 93764 43146</p>
@@ -320,7 +320,7 @@ const WaterYaadiIndexRaw = ({
           right: "76px",
           fontSize: "16px",
           fontWeight: "600",
-          color: "blue",
+          color: "black",
           margin: 0,
         }}
       >
