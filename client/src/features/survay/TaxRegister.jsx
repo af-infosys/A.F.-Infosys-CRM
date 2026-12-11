@@ -1065,7 +1065,14 @@ const TaxRegister = () => {
           }
 
           if (item.type === "blank")
-            return <Blank9D item={item} project={project} id={id} />;
+            return (
+              <Blank9D
+                item={item}
+                project={project}
+                id={id}
+                hasSpecialWaterTax={hasSpecialWaterTax}
+              />
+            );
 
           return (
             <div

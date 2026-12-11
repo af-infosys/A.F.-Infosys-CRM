@@ -1,6 +1,6 @@
 import React from "react";
 
-const Blank9D = ({ item, id, project }) => {
+const Blank9D = ({ item, id, project, hasSpecialWaterTax }) => {
   return (
     <div
       key={id}
@@ -24,9 +24,10 @@ const Blank9D = ({ item, id, project }) => {
           <span
             className="page-number"
             style={{
-              fontSize: "20px",
+              fontSize: "18px",
               transform: "translate(80px, 42px)",
               color: "#000",
+              fontWeight: "600",
             }}
           >
             પાના નં. ___
@@ -111,9 +112,11 @@ const Blank9D = ({ item, id, project }) => {
                 <span className="formatting">સામાન્ય પાણી વેરો</span>
               </th>
 
-              <th className="th" colSpan="3" style={{ minWidth: "130px" }}>
-                <span className="formatting">ખાસ પાણી નળ વેરો</span>
-              </th>
+              {hasSpecialWaterTax && (
+                <th className="th" colSpan="3" style={{ minWidth: "130px" }}>
+                  <span className="formatting">ખાસ પાણી નળ વેરો</span>
+                </th>
+              )}
 
               <th className="th" colSpan="3" style={{ minWidth: "130px" }}>
                 <span className="formatting">દિવાબતી લાઈટ વેરો</span>
@@ -135,44 +138,47 @@ const Blank9D = ({ item, id, project }) => {
             </tr>
 
             <tr>
-              {Array.from({ length: 6 }).map((_, index) => (
-                <>
-                  <th className="th">
-                    <span className="formatting">પા.બા</span>
-                  </th>
+              {Array.from({ length: hasSpecialWaterTax ? 6 : 5 }).map(
+                (_, index) => (
+                  <>
+                    <th className="th">
+                      <span className="formatting">પા.બા</span>
+                    </th>
 
-                  <th className="th">
-                    <span className="formatting">ચાલુ</span>
-                  </th>
-                  <th className="th">
-                    <span className="formatting">કુલ</span>
-                  </th>
-                </>
-              ))}
+                    <th className="th">
+                      <span className="formatting">ચાલુ</span>
+                    </th>
+                    <th className="th">
+                      <span className="formatting">કુલ</span>
+                    </th>
+                  </>
+                ),
+              )}
             </tr>
 
             {/* Index Start */}
             <tr>
               {/* 1 to 18 th for index */}
-              {Array.from({ length: 26 }).map((_, index) => (
-                <th
-                  className="text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  style={{
-                    textAlign: "center",
-                    color: "black",
-                    background: "transparent",
-                  }}
-                  key={index}
-                >
-                  <span className="formatting">{index + 1}</span>
-                </th>
-              ))}
+              {Array.from({ length: hasSpecialWaterTax ? 26 : 23 }).map(
+                (_, index) => (
+                  <th
+                    className="text-xs font-medium text-gray-500 uppercase tracking-wider"
+                    style={{
+                      textAlign: "center",
+                      color: "black",
+                      background: "transparent",
+                    }}
+                    key={index}
+                  >
+                    <span className="formatting">{index + 1}</span>
+                  </th>
+                ),
+              )}
             </tr>
             {/* Index End */}
           </thead>
 
           {/* Table Rows using Divs */}
-
           {Array.from({ length: 6 }).map((record, index) => {
             return (
               <tbody>
@@ -312,35 +318,39 @@ const Blank9D = ({ item, id, project }) => {
                   </td>
 
                   {/* ખાસ પાણી નળ વેરો */}
-                  <td
-                    className="td"
-                    style={{ textAlign: "right", minWidth: "40px" }}
-                  >
-                    <span
-                      className="formatting"
-                      style={{ textWrap: "nowrap" }}
-                    ></span>
-                  </td>
+                  {hasSpecialWaterTax && (
+                    <>
+                      <td
+                        className="td"
+                        style={{ textAlign: "right", minWidth: "40px" }}
+                      >
+                        <span
+                          className="formatting"
+                          style={{ textWrap: "nowrap" }}
+                        ></span>
+                      </td>
 
-                  <td
-                    className="td"
-                    style={{ textAlign: "right", minWidth: "40px" }}
-                  >
-                    <span
-                      className="formatting"
-                      style={{ textWrap: "nowrap" }}
-                    ></span>
-                  </td>
+                      <td
+                        className="td"
+                        style={{ textAlign: "right", minWidth: "40px" }}
+                      >
+                        <span
+                          className="formatting"
+                          style={{ textWrap: "nowrap" }}
+                        ></span>
+                      </td>
 
-                  <td
-                    className="td"
-                    style={{ textAlign: "right", minWidth: "40px" }}
-                  >
-                    <span
-                      className="formatting"
-                      style={{ textWrap: "nowrap" }}
-                    ></span>
-                  </td>
+                      <td
+                        className="td"
+                        style={{ textAlign: "right", minWidth: "40px" }}
+                      >
+                        <span
+                          className="formatting"
+                          style={{ textWrap: "nowrap" }}
+                        ></span>
+                      </td>
+                    </>
+                  )}
 
                   {/* દિવાબતી લાઈટ વેરો */}
                   <td
@@ -477,17 +487,21 @@ const Blank9D = ({ item, id, project }) => {
                   </td>
 
                   {/* ખાસ પાણી નળ વેરો */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                  {hasSpecialWaterTax && (
+                    <>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
 
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
 
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
+                    </>
+                  )}
 
                   {/* દિવાબતી લાઈટ વેરો */}
                   <td className="td" style={{ textAlign: "right" }}>
@@ -570,17 +584,21 @@ const Blank9D = ({ item, id, project }) => {
                   </td>
 
                   {/* ખાસ પાણી નળ વેરો */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                  {hasSpecialWaterTax && (
+                    <>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
 
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
 
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                      <td className="td" style={{ textAlign: "right" }}>
+                        <span className="formatting"></span>
+                      </td>
+                    </>
+                  )}
 
                   {/* દિવાબતી લાઈટ વેરો */}
                   <td className="td" style={{ textAlign: "right" }}>
@@ -644,26 +662,28 @@ const Blank9D = ({ item, id, project }) => {
             <th className="td">
               <span className="formatting">માંગણું</span>
             </th>
-            {Array.from({ length: 6 }).map((_, categoryIndex) => {
-              return (
-                <React.Fragment key={categoryIndex}>
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+            {Array.from({ length: hasSpecialWaterTax ? 6 : 5 }).map(
+              (_, categoryIndex) => {
+                return (
+                  <React.Fragment key={categoryIndex}>
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>
 
-                  {/* પા.બા */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
+                    {/* પા.બા */}
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>
 
-                  {/* ચાલુ */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>
-                  {/* કુલ */}
-                </React.Fragment>
-              );
-            })}
+                    {/* ચાલુ */}
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>
+                    {/* કુલ */}
+                  </React.Fragment>
+                );
+              },
+            )}
 
             <td className="td" rowSpan={3}></td>
           </tr>
@@ -673,24 +693,26 @@ const Blank9D = ({ item, id, project }) => {
               <span className="formatting">વસુલાત</span>
             </th>
 
-            {Array.from({ length: 6 }).map((_, categoryIndex) => {
-              return (
-                <React.Fragment key={categoryIndex}>
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>{" "}
-                  {/* પા.બા */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>{" "}
-                  {/* ચાલુ */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>{" "}
-                  {/* કુલ */}
-                </React.Fragment>
-              );
-            })}
+            {Array.from({ length: hasSpecialWaterTax ? 6 : 5 }).map(
+              (_, categoryIndex) => {
+                return (
+                  <React.Fragment key={categoryIndex}>
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>{" "}
+                    {/* પા.બા */}
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>{" "}
+                    {/* ચાલુ */}
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>{" "}
+                    {/* કુલ */}
+                  </React.Fragment>
+                );
+              },
+            )}
           </tr>
 
           {/* Outstanding Row: બાકી */}
@@ -698,24 +720,26 @@ const Blank9D = ({ item, id, project }) => {
             <th className="td">
               <span className="formatting">બાકી</span>
             </th>
-            {Array.from({ length: 6 }).map((_, categoryIndex) => {
-              return (
-                <React.Fragment key={categoryIndex}>
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>{" "}
-                  {/* પા.બા */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>{" "}
-                  {/* ચાલુ */}
-                  <td className="td" style={{ textAlign: "right" }}>
-                    <span className="formatting"></span>
-                  </td>{" "}
-                  {/* કુલ */}
-                </React.Fragment>
-              );
-            })}
+            {Array.from({ length: hasSpecialWaterTax ? 6 : 5 }).map(
+              (_, categoryIndex) => {
+                return (
+                  <React.Fragment key={categoryIndex}>
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>{" "}
+                    {/* પા.બા */}
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>{" "}
+                    {/* ચાલુ */}
+                    <td className="td" style={{ textAlign: "right" }}>
+                      <span className="formatting"></span>
+                    </td>{" "}
+                    {/* કુલ */}
+                  </React.Fragment>
+                );
+              },
+            )}
           </tr>
         </table>
       </div>
