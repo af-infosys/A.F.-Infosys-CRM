@@ -1121,7 +1121,7 @@ const TaxRegister = () => {
                 <table
                   className="report-table tax-register-table"
                   id="pdff"
-                  style={{ background: "transparent", marginTop: "-10px" }}
+                  style={{ background: "transparent", marginTop: "0px" }}
                 >
                   <thead className="thead">
                     <tr>
