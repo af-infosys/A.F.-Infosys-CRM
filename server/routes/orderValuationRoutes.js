@@ -7,6 +7,7 @@ import {
 import {
   addDetails,
   addTaxes,
+  completeSurveyWork,
   deleteNalYaadiBillDetails,
   getBillDetails,
   getDetails,
@@ -20,6 +21,12 @@ import {
 } from "../controllers/orderValautionController.js";
 
 const valuationRoutes = express.Router();
+
+valuationRoutes.put(
+  "/complete-survey/:id",
+  authenticateToken,
+  completeSurveyWork,
+);
 
 valuationRoutes.get(
   "/tax/:id",

@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { Plus, Search, Pencil, Trash2, FileSpreadsheet } from "lucide-react";
 import apiPath from "../../isProduction";
+import DownloadRevenueSticker from "../../components/sticker/DownloadRevenueSticker";
 
 const formatDisplayDate = (dateVal) => {
   if (!dateVal) return "—";
@@ -333,8 +334,10 @@ export default function ManageRevenueWorks() {
                           <td className="border border-gray-400 p-2 text-left max-w-[180px] break-words">
                             {d.remarks || "—"}
                           </td>
+
                           <td className="border border-gray-400 p-2">
                             <div className="flex items-center justify-center gap-1.5">
+                              <DownloadRevenueSticker work={work} />
                               <button
                                 type="button"
                                 onClick={() =>

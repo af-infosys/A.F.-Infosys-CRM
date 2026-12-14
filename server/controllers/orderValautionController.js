@@ -1202,3 +1202,83 @@ export const addTaxes = async (req, res) => {
     res.status(500).json({ error: "Server error" });
   }
 };
+
+// PUT: /api/valuation/complete-survey/:id
+export const completeSurveyWork = async (req, res) => {
+  try {
+    const workId = req.params.id;
+    const { startDate, completionDate } = req.body;
+
+    // Middleware se surveyor ID (id ya _id dono handle karega)
+    const surveyorId = String(req.user?.id || req.user?._id || "").trim();
+
+    if (!surveyorId) {
+      return res.status(401).json({ error: "Surveyor ID not found in token." });
+    }
+
+    if (
+      !completionDate ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(String(completionDate).trim())
+    ) {
+      return res.status(400).json({
+        error: "કૃપા કરીને માન્ય પૂર્ણ તારીખ (YYYY-MM-DD) પસંદ કરો.",
+      });
+    }
+
+    const work = await sheet.findById(SPREADSHEET_ID, "Index", workId);
+    if (!work) {
+      return res.status(404).json({ error: "Work not found" });
+    }
+
+    let existingOther = {};
+    try {
+      existingOther = work[3] ? JSON.parse(work[3]) : {};
+    } catch {
+      existingOther = {};
+    }
+
+    const existingProgress = existingOther?.progress || {};
+
+    // Agar 'b' (Survey Start) pehle se bhara hua hai toh uski date preserve karein, warna first property date / completionDate set karein
+    const finalStartDate =
+      existingProgress?.b?.date ||
+      (startDate && /^\d{4}-\d{2}-\d{2}$/.test(String(startDate).trim())
+        ? String(startDate).trim()
+        : String(completionDate).trim());
+
+    const updatedProgress = {
+      a: existingProgress.a || { date: "", id: "" },
+      b: {
+        date: finalStartDate,
+        id: existingProgress?.b?.id || surveyorId,
+      },
+      c: {
+        date: String(completionDate).trim(),
+        id: surveyorId,
+      },
+      d: existingProgress.d || { date: "", id: "" },
+      e: existingProgress.e || { date: "", id: "" },
+      f: existingProgress.f || { date: "", id: "" },
+      g: existingProgress.g || { date: "", id: "" },
+    };
+
+    const updatedOther = {
+      ...existingOther,
+      surveyor: existingOther?.surveyor || surveyorId,
+      progress: updatedProgress,
+    };
+
+    work[3] = JSON.stringify(updatedOther);
+    work[7] = new Date().toISOString();
+
+    await sheet.update(SPREADSHEET_ID, "Index", workId, work);
+
+    res.status(200).json({
+      message: "સર્વે કામ પૂર્ણ થયાની નોંધ સફળતાપૂર્વક અપડેટ થઈ ગઈ!",
+      other: updatedOther,
+    });
+  } catch (err) {
+    console.error("Error in completeSurveyWork:", err);
+    res.status(500).json({ error: "Server error while completing survey." });
+  }
+};

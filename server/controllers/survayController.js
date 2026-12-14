@@ -48,67 +48,107 @@ function buildPropertyDescription(formData) {
       // 2. રૂમની વિગતોનું વર્ણન
       if (floor.roomDetails && floor.roomDetails.length > 0) {
         floor.roomDetails.forEach((room) => {
-          // ખાતરી કરો કે સંખ્યાઓ યોગ્ય રીતે રૂપાંતરિત થાય છે
-          const slabRoomsNum = Number(room.slabRooms || 0);
-          const tinRoomsNum = Number(room.tinRooms || 0);
-          const woodenRoomsNum = Number(room.woodenRooms || 0);
-          const tileRoomsNum = Number(room.tileRooms || 0);
           const roomType = room.type; // પાકા / કાચા / પ્લોટ
-          const other = room.description;
-
-          // રૂમના ભાગોને સ્ટોર કરવા માટે ટેમ્પરરી એરે
+          const other = (room.description || "").trim();
           const roomParts = [];
 
-          if (slabRoomsNum > 0) {
-            roomParts.push(
-              `${roomType} સ્લેબવાળા ${
-                room.roomHallShopGodown === "other"
-                  ? other
-                  : room.roomHallShopGodown
-              }-${convertToArabicToGujaratiNumerals(slabRoomsNum)}${other && room.roomHallShopGodown !== "other" ? ` ${other}` : ""}`,
-            );
-          }
+          // Factory -> પ્લોટ પ્રકાર માટે અલગ સીધું વર્ણન
+          if (roomType === "પ્લોટ") {
+            const plotSubType =
+              room.roomHallShopGodown === "other"
+                ? other
+                : room.roomHallShopGodown;
 
-          if (tinRoomsNum > 0) {
-            roomParts.push(
-              `${roomType} પતરાવાળી ${
-                room.roomHallShopGodown === "other"
-                  ? other
-                  : room.roomHallShopGodown
-              }-${convertToArabicToGujaratiNumerals(tinRoomsNum)}${other && room.roomHallShopGodown !== "other" ? ` ${other}` : ""}`,
-            );
-          }
-          if (woodenRoomsNum > 0) {
-            roomParts.push(
-              `${roomType} પીઢીયાવાળી ${
-                room.roomHallShopGodown === "other"
-                  ? other
-                  : room.roomHallShopGodown
-              }-${convertToArabicToGujaratiNumerals(woodenRoomsNum)}${other && room.roomHallShopGodown !== "other" ? ` ${other}` : ""}`,
-            );
-          }
-          if (tileRoomsNum > 0) {
-            roomParts.push(
-              `${roomType} નળિયાવાળી ${
-                room.roomHallShopGodown === "other"
-                  ? other
-                  : room.roomHallShopGodown
-              }-${convertToArabicToGujaratiNumerals(tileRoomsNum)}${other && room.roomHallShopGodown !== "other" ? ` ${other}` : ""}`,
-            );
-          }
-          if (
-            slabRoomsNum === 0 &&
-            tinRoomsNum === 0 &&
-            woodenRoomsNum === 0 &&
-            tileRoomsNum === 0
-          ) {
-            roomParts.push(
-              `${roomType ? roomType : ""} ${
-                room.roomHallShopGodown === "other"
-                  ? other
-                  : room.roomHallShopGodown
-              }${other && room.roomHallShopGodown !== "other" ? ` ${other}` : ""}`,
-            );
+            if (plotSubType) {
+              roomParts.push(
+                `${plotSubType}${
+                  other && room.roomHallShopGodown !== "other"
+                    ? ` ${other}`
+                    : ""
+                }`.trim(),
+              );
+            }
+          } else {
+            const slabRoomsNum = Number(room.slabRooms || 0);
+            const tinRoomsNum = Number(room.tinRooms || 0);
+            const woodenRoomsNum = Number(room.woodenRooms || 0);
+            const tileRoomsNum = Number(room.tileRooms || 0);
+
+            if (slabRoomsNum > 0) {
+              roomParts.push(
+                `${roomType} સ્લેબવાળા ${
+                  room.roomHallShopGodown === "other"
+                    ? other
+                    : room.roomHallShopGodown
+                }-${convertToArabicToGujaratiNumerals(slabRoomsNum)}${
+                  other && room.roomHallShopGodown !== "other"
+                    ? ` ${other}`
+                    : ""
+                }`,
+              );
+            }
+
+            if (tinRoomsNum > 0) {
+              roomParts.push(
+                `${roomType} પતરાવાળી ${
+                  room.roomHallShopGodown === "other"
+                    ? other
+                    : room.roomHallShopGodown
+                }-${convertToArabicToGujaratiNumerals(tinRoomsNum)}${
+                  other && room.roomHallShopGodown !== "other"
+                    ? ` ${other}`
+                    : ""
+                }`,
+              );
+            }
+
+            if (woodenRoomsNum > 0) {
+              roomParts.push(
+                `${roomType} પીઢીયાવાળી ${
+                  room.roomHallShopGodown === "other"
+                    ? other
+                    : room.roomHallShopGodown
+                }-${convertToArabicToGujaratiNumerals(woodenRoomsNum)}${
+                  other && room.roomHallShopGodown !== "other"
+                    ? ` ${other}`
+                    : ""
+                }`,
+              );
+            }
+
+            if (tileRoomsNum > 0) {
+              roomParts.push(
+                `${roomType} નળિયાવાળી ${
+                  room.roomHallShopGodown === "other"
+                    ? other
+                    : room.roomHallShopGodown
+                }-${convertToArabicToGujaratiNumerals(tileRoomsNum)}${
+                  other && room.roomHallShopGodown !== "other"
+                    ? ` ${other}`
+                    : ""
+                }`,
+              );
+            }
+
+            if (
+              slabRoomsNum === 0 &&
+              tinRoomsNum === 0 &&
+              woodenRoomsNum === 0 &&
+              tileRoomsNum === 0 &&
+              (room.roomHallShopGodown || other)
+            ) {
+              roomParts.push(
+                `${roomType ? roomType : ""} ${
+                  room.roomHallShopGodown === "other"
+                    ? other
+                    : room.roomHallShopGodown
+                }${
+                  other && room.roomHallShopGodown !== "other"
+                    ? ` ${other}`
+                    : ""
+                }`.trim(),
+              );
+            }
           }
 
           if (roomParts.length > 0) {
@@ -117,7 +157,6 @@ function buildPropertyDescription(formData) {
         });
       }
 
-      // 3. જો માળમાં કોઈ વિગતો હોય, તો તેને મુખ્ય વર્ણનમાં ઉમેરો (ફ્લોર પ્રીફિક્સ સાથે)
       if (floorDescriptionParts.length > 0) {
         descriptionParts.push(floorPrefix + floorDescriptionParts.join(", "));
       }
@@ -127,33 +166,28 @@ function buildPropertyDescription(formData) {
   // રસોડા, બાથરૂમ અને વરંડાની ગણતરી (વર્ણનના અંતે ઉમેરાશે)
   const amenitiesParts = [];
 
-  //
   if (isFaliyu) {
     amenitiesParts.push(`ફળિયું`);
   }
 
-  // રસોડાની ગણતરી
-  if (formData.kitchenCount > 0) {
+  if (Number(formData.kitchenCount) > 0) {
     amenitiesParts.push(
       `રસોડું-${convertToArabicToGujaratiNumerals(formData.kitchenCount)}`,
     );
   }
 
-  // બાથરૂમની ગણતરી
-  if (formData.bathroomCount > 0) {
+  if (Number(formData.bathroomCount) > 0) {
     amenitiesParts.push(
       `બાથરૂમ-${convertToArabicToGujaratiNumerals(formData.bathroomCount)}`,
     );
   }
 
-  // ફરજો (વરંડા) ની ગણતરી
-  if (formData.verandaCount > 0) {
+  if (Number(formData.verandaCount) > 0) {
     amenitiesParts.push(
       `ફરજો-${convertToArabicToGujaratiNumerals(formData.verandaCount)}`,
     );
   }
 
-  // મુખ્ય વર્ણન અને સુવિધાઓના વર્ણનને જોડો
   const finalDescription = descriptionParts.concat(amenitiesParts);
 
   return finalDescription.join(", ");
