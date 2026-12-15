@@ -275,7 +275,9 @@ const AkarniPage = ({
                   {Number(record[19]) >= 5000000 ? (
                     <>
                       <br />
-                      {numberToGujaratiWords(record[19])}
+                      <span style={{ fontSize: "12px" }}>
+                        {numberToGujaratiWords(record[19])}
+                      </span>
                     </>
                   ) : null}
                 </span>
@@ -284,10 +286,12 @@ const AkarniPage = ({
                 <span className="formatting">
                   {toGujaratiNumber(record[20])}
 
-                   {Number(record[20]) >= 50000 ? (
+                  {Number(record[20]) >= 50000 ? (
                     <>
                       <br />
-                      {numberToGujaratiWords(record[20])}
+                      <span style={{ fontSize: "12px" }}>
+                        {numberToGujaratiWords(record[20])}
+                      </span>
                     </>
                   ) : null}
                 </span>
