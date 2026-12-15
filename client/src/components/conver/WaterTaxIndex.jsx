@@ -1,21 +1,8 @@
 import React from "react";
 // import LogoImage from "../../assets/logo.png";
 
-import ContentImage from "../../assets/cover/9d-iii/content.png";
-import IconImage from "../../assets/cover/9d-i/icon.png";
-import Icon2Image from "../../assets/cover/9d-ii/icon.png";
-
-// import toGujaratiNumber from "../toGujaratiNumber";
-
-// Utility component for the main text blocks
-// const TextBlock = ({ children }) => (
-//   <p
-//     className="text-m text-gray-800 leading-relaxed mt-2"
-//     style={{ fontSize: "19px" }}
-//   >
-//     {children}
-//   </p>
-// );
+import ContentImage from "../../assets/cover/nal-regi/content.png";
+import IconImage from "../../assets/cover/nal-regi/icon.png";
 
 const WaterTaxIndex = ({
   part,
@@ -54,27 +41,15 @@ const WaterTaxIndex = ({
         }}
       />
 
-      {commercial ? (
-        <img
-          src={Icon2Image}
-          style={{
-            position: "absolute",
-            top: "210px",
-            left: "10px",
-            width: "calc(100%)",
-          }}
-        />
-      ) : (
-        <img
-          src={IconImage}
-          style={{
-            position: "absolute",
-            top: "210px",
-            left: "10px",
-            width: "calc(100%)",
-          }}
-        />
-      )}
+      <img
+        src={IconImage}
+        style={{
+          position: "absolute",
+          top: "210px",
+          left: "10px",
+          width: "calc(100%)",
+        }}
+      />
 
       <header
         className="grid grid-cols-3 font-bold pb-2"
@@ -152,7 +127,7 @@ const WaterTaxIndex = ({
         style={{
           position: "absolute",
           bottom: "-240px",
-          left: "960px",
+          left: "830px",
           fontSize: "27px",
           fontWeight: "700",
           color: "black",

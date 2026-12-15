@@ -2,6 +2,7 @@ import React from "react";
 // import LogoImage from "../../assets/logo.png";
 
 import ContentImage from "../../assets/cover/9d-i/content.png";
+import Content2Image from "../../assets/cover/9d-nonwater/content.png";
 import IconImage from "../../assets/cover/9d-i/icon.png";
 import Icon2Image from "../../assets/cover/9d-ii/icon.png";
 
@@ -30,15 +31,27 @@ const TaxIndex = ({
         paddingLeft: "0",
       }}
     >
-      <img
-        src={ContentImage}
-        style={{
-          position: "absolute",
-          top: "350px",
-          left: "-10px",
-          width: "calc(100%)",
-        }}
-      />
+      {project?.details?.seperateWaterRegister !== true ? (
+        <img
+          src={ContentImage}
+          style={{
+            position: "absolute",
+            top: "350px",
+            left: "-10px",
+            width: "calc(100%)",
+          }}
+        />
+      ) : (
+        <img
+          src={Content2Image}
+          style={{
+            position: "absolute",
+            top: "350px",
+            left: "-10px",
+            width: "calc(100%)",
+          }}
+        />
+      )}
 
       {commercial ? (
         <img

@@ -862,6 +862,19 @@ const TaxRegister = () => {
     saveAs(file, "Karvera_Register_9D.xlsx");
   };
 
+  // UI & PDF table ke liye: 0 hone par blank "", warna Gujarati number
+  const formatTax = (val) => {
+    const num = Number(val);
+    if (!num) return "";
+    return toGujaratiNumber(num);
+  };
+
+  // Excel row ke tax columns (index 6 se totalCols - 2 tak) me 0 ko "" karne ke liye
+  const hideZeroTaxCells = (row, totalCols) =>
+    row.map((cell, idx) =>
+      idx >= 6 && idx < totalCols - 1 && Number(cell) === 0 ? "" : cell,
+    );
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen text-gray-700">
@@ -1466,7 +1479,7 @@ const TaxRegister = () => {
                                     className="formatting"
                                     style={{ textWrap: "nowrap" }}
                                   >
-                                    {toGujaratiNumber(prev) || " "}
+                                    {formatTax(prev) || " "}
                                   </span>
                                 </td>
                                 <td
@@ -1477,7 +1490,7 @@ const TaxRegister = () => {
                                     className="formatting"
                                     style={{ textWrap: "nowrap" }}
                                   >
-                                    {toGujaratiNumber(curr) || " "}
+                                    {formatTax(curr) || " "}
                                   </span>
                                 </td>
                                 <td
@@ -1488,7 +1501,7 @@ const TaxRegister = () => {
                                     className="formatting"
                                     style={{ textWrap: "nowrap" }}
                                   >
-                                    {toGujaratiNumber(prev + curr) || " "}
+                                    {formatTax(prev + curr) || " "}
                                   </span>
                                 </td>
                               </React.Fragment>
@@ -1623,7 +1636,7 @@ const TaxRegister = () => {
                                   style={{ textAlign: "right" }}
                                 >
                                   <span className="formatting">
-                                    {toGujaratiNumber(prev) || " "}
+                                    {formatTax(prev) || " "}
                                   </span>
                                 </td>
                                 <td
@@ -1631,7 +1644,7 @@ const TaxRegister = () => {
                                   style={{ textAlign: "right" }}
                                 >
                                   <span className="formatting">
-                                    {toGujaratiNumber(curr) || " "}
+                                    {formatTax(curr) || " "}
                                   </span>
                                 </td>
                                 <td
@@ -1639,7 +1652,7 @@ const TaxRegister = () => {
                                   style={{ textAlign: "right" }}
                                 >
                                   <span className="formatting">
-                                    {toGujaratiNumber(prev + curr) || " "}
+                                    {formatTax(prev + curr) || " "}
                                   </span>
                                 </td>
                               </React.Fragment>
@@ -1764,7 +1777,7 @@ const TaxRegister = () => {
                                   style={{ textAlign: "right" }}
                                 >
                                   <span className="formatting">
-                                    {toGujaratiNumber(prev) || " "}
+                                    {formatTax(prev) || " "}
                                   </span>
                                 </td>
                                 <td
@@ -1772,7 +1785,7 @@ const TaxRegister = () => {
                                   style={{ textAlign: "right" }}
                                 >
                                   <span className="formatting">
-                                    {toGujaratiNumber(curr) || " "}
+                                    {formatTax(curr) || " "}
                                   </span>
                                 </td>
                                 <td
@@ -1780,7 +1793,7 @@ const TaxRegister = () => {
                                   style={{ textAlign: "right" }}
                                 >
                                   <span className="formatting">
-                                    {toGujaratiNumber(prev + curr) || " "}
+                                    {formatTax(prev + curr) || " "}
                                   </span>
                                 </td>
                               </React.Fragment>
@@ -1902,19 +1915,18 @@ const TaxRegister = () => {
                           <React.Fragment key={cat}>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(prevForCategory) || ""}
+                                {formatTax(prevForCategory) || ""}
                               </span>
                             </td>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(currForCategory) || ""}
+                                {formatTax(currForCategory) || ""}
                               </span>
                             </td>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(
-                                  prevForCategory + currForCategory,
-                                ) || ""}
+                                {formatTax(prevForCategory + currForCategory) ||
+                                  ""}
                               </span>
                             </td>
                           </React.Fragment>
@@ -2016,19 +2028,18 @@ const TaxRegister = () => {
                           <React.Fragment key={cat}>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(prevForCategory) || ""}
+                                {formatTax(prevForCategory) || ""}
                               </span>
                             </td>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(currForCategory) || ""}
+                                {formatTax(currForCategory) || ""}
                               </span>
                             </td>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(
-                                  prevForCategory + currForCategory,
-                                ) || ""}
+                                {formatTax(prevForCategory + currForCategory) ||
+                                  ""}
                               </span>
                             </td>
                           </React.Fragment>
@@ -2129,19 +2140,18 @@ const TaxRegister = () => {
                           <React.Fragment key={cat}>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(prevForCategory) || ""}
+                                {formatTax(prevForCategory) || ""}
                               </span>
                             </td>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(currForCategory) || ""}
+                                {formatTax(currForCategory) || ""}
                               </span>
                             </td>
                             <td className="td" style={{ textAlign: "right" }}>
                               <span className="formatting">
-                                {toGujaratiNumber(
-                                  prevForCategory + currForCategory,
-                                ) || ""}
+                                {formatTax(prevForCategory + currForCategory) ||
+                                  ""}
                               </span>
                             </td>
                           </React.Fragment>

@@ -267,107 +267,144 @@ const DownloadRevenueSticker = ({ work }) => {
                         background: "#f3f4f6",
                       }}
                     >
-                      રેવન્યુ હિસાબ - {hisabYear}
+                      <span className="formatting">
+                        રેવન્યુ હિસાબ - {hisabYear}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 1 */}
                   <tr>
                     <td style={cellStyle}>
-                      <b>ગામ:-</b> {s.gaam || ""}
+                      <span className="formatting">
+                        <b>ગામ:-</b> {s.gaam || ""}
+                      </span>
                     </td>
                     <td style={cellStyle}>
-                      <b>તાલુકો:-</b> {s.taluka || ""}
+                      <span className="formatting">
+                        <b>તાલુકો:-</b> {s.taluka || ""}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 2 */}
                   <tr>
                     <td style={cellStyle}>
-                      <b>જી:-</b> {s.district || ""}
+                      <span className="formatting">
+                        <b>જી:-</b> {s.district || ""}
+                      </span>
                     </td>
+
                     <td style={cellStyle}>
-                      <b>કેસ નં.</b> {work?.sheetId || ""}
+                      <span className="formatting">
+                        <b>કેસ નં.</b> {work?.sheetId || ""}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 3 */}
                   <tr>
                     <td style={cellStyle}>
-                      <b>નામ:-</b> {d.customerName || ""}
+                      <span className="formatting">
+                        <b>નામ:-</b> {d.customerName || ""}
+                      </span>
                     </td>
                     <td style={cellStyle}>
-                      <b>મો.નં.</b> {d.mobile || ""}
+                      <span className="formatting">
+                        <b>મો.નં.</b> {d.mobile || ""}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 4 */}
                   <tr>
                     <td style={cellStyle}>
-                      <b>રેકર્ડ મળ્યા તારીખ:-</b>{" "}
-                      {formatDate(d.recordReceivedDate)}
+                      <span className="formatting">
+                        <b>રેકર્ડ મળ્યા તારીખ:-</b>{" "}
+                        {formatDate(d.recordReceivedDate)}
+                      </span>
                     </td>
                     <td style={cellStyle}>
-                      <b>લેનાર નું નામ</b>
-                      <br />
-                      {receiverName}
+                      <span className="formatting">
+                        <b>લેનાર નું નામ</b>
+                        <br />
+                        {receiverName}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 5 */}
                   <tr>
                     <td style={cellStyle}>
-                      <b>૮ - અ છે:</b> {formatDocValue(d.eightA)}
+                      <span className="formatting">
+                        <b>૮ - અ છે:</b> {formatDocValue(d.eightA)}
+                      </span>
                     </td>
                     <td style={cellStyle}>
-                      <b>કુલ પહોચ બુકની સંખ્યા.</b>
-                      <br />
-                      {d.pahochBookCount || "—"}
-                      {d.pahochBookFormat ? ` (${d.pahochBookFormat})` : ""}
+                      <span className="formatting">
+                        <b>કુલ પહોચ બુકની સંખ્યા.</b>
+                        <br />
+                        {d.pahochBookCount || "—"}
+                        {d.pahochBookFormat ? ` (${d.pahochBookFormat})` : ""}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 6 */}
                   <tr>
                     <td style={cellStyle}>
-                      <b>કુલ ચલણ:</b> {d.totalChalanCount || "—"}
-                      {d.totalChalanFormat ? ` (${d.totalChalanFormat})` : ""}
+                      <span className="formatting">
+                        <b>કુલ ચલણ:</b> {d.totalChalanCount || "—"}
+                        {d.totalChalanFormat ? ` (${d.totalChalanFormat})` : ""}
+                      </span>
                     </td>
                     <td style={cellStyle}>
-                      <b>જુની તારીજનું વર્ષ :-</b> {d.oldTarijYear || "—"}
-                      {d.oldTarijFormat ? ` (${d.oldTarijFormat})` : ""}
+                      <span className="formatting">
+                        <b>જુની તારીજનું વર્ષ :-</b> {d.oldTarijYear || "—"}
+                        {d.oldTarijFormat ? ` (${d.oldTarijFormat})` : ""}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 7 */}
                   <tr>
                     <td style={cellStyle}>
-                      <b>કામની મુદત -</b> {d.workDurationDays || "15"} દિવસ
-                      <br />
-                      {formatDate(d.estimatedCompletionDate)}
+                      <span className="formatting">
+                        <b>કામની મુદત -</b> {d.workDurationDays || "15"} દિવસ
+                        <br />
+                        {formatDate(d.estimatedCompletionDate)}
+                      </span>
                     </td>
                     <td style={cellStyle}>
-                      <b>ગામનમુના નં.-૨:</b> {formatDocValue(d.gaamNamuna2)}
+                      <span className="formatting">
+                        <b>ગામનમુના નં.-૨:</b> {formatDocValue(d.gaamNamuna2)}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 8 */}
                   <tr>
                     <td style={cellStyle}>
-                      <b>હિસાબ કામ પુર્ણ તા.</b>{" "}
-                      {formatDate(d.hisabCompleteDate) || "—"}
+                      <span className="formatting">
+                        <b>હિસાબ કામ પુર્ણ તા.</b>{" "}
+                        {formatDate(d.hisabCompleteDate) || "—"}
+                      </span>
                     </td>
                     <td style={cellStyle}>
-                      <b>રેકર્ડ પરત કર્યા તા.</b>{" "}
-                      {formatDate(d.recordReturnDate) || "—"}
-                      {d.recordReturnTo ? ` ${d.recordReturnTo}` : ""}
+                      <span className="formatting">
+                        <b>રેકર્ડ પરત કર્યા તા.</b>{" "}
+                        {formatDate(d.recordReturnDate) || "—"}
+                        {d.recordReturnTo ? ` ${d.recordReturnTo}` : ""}
+                      </span>
                     </td>
                   </tr>
 
                   {/* Row 9: Remarks (Merged 2 cols) */}
                   <tr>
                     <td colSpan="2" style={cellStyle}>
-                      <b>Remarks :-</b> {d.remarks || ""}
+                      <span className="formatting">
+                        <b>Remarks :-</b> {d.remarks || ""}
+                      </span>
                     </td>
                   </tr>
 
@@ -384,8 +421,10 @@ const DownloadRevenueSticker = ({ work }) => {
                         background: "#f9fafb",
                       }}
                     >
-                      A. F. Infosys - Mo.93764 43146 At;- Savarkundala
-                      Dist.Amreli Pachim Gujrat
+                      <span className="formatting">
+                        A. F. Infosys - Mo.93764 43146 At;- Savarkundala
+                        Dist.Amreli Pachim Gujrat
+                      </span>
                     </td>
                   </tr>
                 </tbody>

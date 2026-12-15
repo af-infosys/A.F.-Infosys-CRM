@@ -420,9 +420,9 @@ const IndexReport = () => {
       }
     }
 
-    if (!pdfProgress.isCancelled) {
-      pdf.save(`Index_Report_${village || "Village"}.pdf`);
-    }
+    // if (!pdfProgress.isCancelled) {
+    //   pdf.save(`Index_Report_${village || "Village"}.pdf`);
+    // }
 
     setPdfProgress((prev) => ({ ...prev, isGenerating: false }));
 
@@ -850,7 +850,11 @@ const IndexReport = () => {
                   <span
                     className="page-numberN"
                     style={{
-                      fontSize: "20px",
+                      fontSize: "15px",
+                      fontWeight: "700",
+                      paddingTop: "40px",
+
+                      transform: "translate(290px, -40px)",
                     }}
                   >
                     પાના નં. {toGujaratiNumber(item?.pageNumber)}

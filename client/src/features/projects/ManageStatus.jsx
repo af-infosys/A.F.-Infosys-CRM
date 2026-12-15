@@ -26,42 +26,47 @@ const STATE_STORAGE_KEY = "manageAkarniOrdersState_v1";
 const quicklinks = [
   { label: "1.1 Order Valuation Report", path: "/orderValuation/report" },
   { label: "1.2 Order Valuation Form", path: "/orderValuation/form" },
-  { label: "0. Tharaav Set", path: "/orderValuation/tharav" },
+  { label: "Tharaav Set", path: "/orderValuation/tharav" },
   { label: "Bulk Upload", path: "/survay/bulk" },
-  { label: "2. Akarni Register (No.8)", path: "/survay/akarniReport" },
+  { label: "2. આકારણી રજીસ્ટર (No.8)", path: "/survay/akarniReport" },
   {
-    label: "2. Akarni Register (No.8) - With Image",
+    label: "2. આકારણી રજીસ્ટર (No.8) - With Image",
     path: "/survay/akarniImgReport",
   },
-  { label: "3.1. Vera Register (9D)", path: "/survay/taxRegister" },
-  {
-    label: "3.2. Water Tax Register",
-    path: "/survay/waterTaxRegister",
-  },
-  { label: "4. Magla Register", path: "/survay/manglaRegister" },
-  { label: "5. Vasulat Register", path: "/survay/vasulatRegister" },
 
+  { label: "3.1. વેરા રજીસ્ટર (9D)", path: "/survay/taxRegister" },
   {
-    label: "6.1 Aakrni Index (પાનોત્રી બુક)",
+    label: "3.2. વેરા રજીસ્ટર 9D - Index (પાનોત્રી બુક)",
     path: "/survay/indexReport",
   },
+  { label: "4. માંગણાં રજીસ્ટર (9D)", path: "/survay/manglaRegister" },
+  { label: "5. વસુલાત રજીસ્ટર (9D)", path: "/survay/vasulatRegister" },
+
   {
-    label: "6.2 Water Yaadi Index (પાનોત્રી બુક)",
-    path: "/survay/waterYaadiIndex",
+    label: "4.1. જળ સમિતિ - નળ રજીસ્ટર",
+    path: "/survay/waterTaxRegister",
   },
   {
-    label: "6.3 Water Index (પાનોત્રી બુક)",
+    label: "4.2. જળ સમિતિ - નળ રજીસ્ટર Index (પાનોત્રી બુક)",
     path: "/survay/waterIndexReport",
   },
 
-  { label: "7. Tarij Report", path: "/survay/tarij" },
-  { label: "7.5. Water Tarij Report", path: "/survay/waterTarij" },
+  { label: "5.1. નળ ધારકની યાદિ", path: "/survay/waterYaadi" },
+
+  {
+    label: "5.2. નળ ધારકની યાદિ - Index (પાનોત્રી બુક)",
+    path: "/survay/waterYaadiIndex",
+  },
+
+  { label: "6.1. Tarij Report - આકારણી", path: "/survay/tarij" },
+  { label: "6.2. Tarij Report - જળ સમિતિ", path: "/survay/waterTarij" },
+
   { label: "8. Analysis Report", path: "/survay/analysis" },
   { label: "8. Analysis Kacha Report", path: "/survay/kacha" },
-  { label: "9. Water Yaadi Report", path: "/survay/waterYaadi" },
-  { label: "Bill / Quotation", path: "/survay/bill" },
-  { label: "Nal Dharak Yaadi Bill / Quotation", path: "/survay/nalYaadiBill" },
-  { label: "Water Tax Bill / Quotation", path: "/survay/waterBill" },
+
+  { label: "Bill / Quotation - આકારણી", path: "/survay/bill" },
+  { label: "Bill / Quotation - જળ સમિતિ", path: "/survay/waterBill" },
+  { label: "Bill / Quotation - નળ યાદિ", path: "/survay/nalYaadiBill" },
 ];
 
 const STATUS_PRIORITY = {

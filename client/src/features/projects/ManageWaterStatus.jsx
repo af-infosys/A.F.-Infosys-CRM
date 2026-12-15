@@ -26,18 +26,17 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 const STATE_STORAGE_KEY = "manageNalOrdersState_v1";
 
 const nalQuicklinks = [
-  { label: "3.2. Water Tax Register", path: "/survay/waterTaxRegister" },
+  { label: "જળ સમિતિ - નળ રજીસ્ટર", path: "/survay/waterTaxRegister" },
   {
-    label: "6.5. Water Index Report (પાનોત્રી બુક)",
+    label: "જળ સમિતિ - નળ રજીસ્ટર Index (પાનોત્રી બુક)",
     path: "/survay/waterIndexReport",
   },
-  { label: "7.5. Water Tarij Report", path: "/survay/waterTarij" },
-  { label: "Water Tax Bill / Quotation", path: "/survay/waterBill" },
+  { label: "જળ સમિતિ - Tarij Report", path: "/survay/waterTarij" },
+  { label: "Bill / Quotation - જળ સમિતિ", path: "/survay/waterBill" },
   { label: "1.1 Order Valuation Report", path: "/orderValuation/report" },
   { label: "1.2 Order Valuation Form", path: "/orderValuation/form" },
   { label: "0. Tharaav Set", path: "/orderValuation/tharav" },
   { label: "Bulk Upload", path: "/survay/bulk" },
-  { label: "5. Vasulat Register", path: "/survay/vasulatRegister" },
 ];
 
 const STATUS_PRIORITY = {
