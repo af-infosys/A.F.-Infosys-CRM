@@ -7,11 +7,9 @@ import { toast } from "react-toastify";
 import "../projects/akarni.scss";
 
 const quicklinks = [
-  { id: 0, label: "1. રેવન્યુ હિસાબ", path: "manage/revenue" },
-  { id: 1, label: "2. તારીજ", path: "manage/tarij" },
-
-  { id: 2, label: "3. આકારણી સર્વે", path: "manage/akarni" },
-
+  { id: 2, label: "1. આકારણી સર્વે", path: "manage/akarni" },
+  { id: 0, label: "2. રેવન્યુ હિસાબ", path: "manage/revenue" },
+  { id: 1, label: "3. તારીજ", path: "manage/tarij" },
   {
     id: 3,
     label: "4. ૯ / ડી",

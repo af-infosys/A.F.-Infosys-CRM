@@ -283,6 +283,13 @@ const AkarniPage = ({
               <td className="" style={cellStyle}>
                 <span className="formatting">
                   {toGujaratiNumber(record[20])}
+
+                   {Number(record[20]) >= 50000 ? (
+                    <>
+                      <br />
+                      {numberToGujaratiWords(record[20])}
+                    </>
+                  ) : null}
                 </span>
               </td>
               {/* <td className="" style={cellStyle}>
