@@ -1,12 +1,13 @@
 import React from "react";
 import LogoImage from "../../assets/logo.png";
 import WaleImage from "../../assets/wale.png";
+import NalImage from "../../assets/cover/nal-regi/nal.png";
 
 // Utility component for the main text blocks
 const TextBlock = ({ children }) => (
   <p
     className="text-gray-800 leading-relaxed mt-4 text-center"
-    style={{ fontSize: "18px", lineHeight: "1.6" }}
+    style={{ fontSize: "22px", lineHeight: "1.6" }}
   >
     {children}
   </p>
@@ -67,12 +68,23 @@ const WaterIndexIndex = ({
         }}
       />
 
+      <img
+        src={NalImage}
+        style={{
+          position: "absolute",
+          bottom: "80px",
+          left: "100px",
+          width: "130px",
+          height: "auto",
+        }}
+      />
+
       {/* -------------------- 1. Top Header -------------------- */}
       <header
         className="grid grid-cols-1 gap-4 text-2xl font-bold border-b-2 border-blue-800 pb-4"
         style={{ marginTop: "40px", marginInline: "20px" }}
       >
-        <div className="flex justify-between text-blue-700">
+        <div className="flex justify-between text-blue-800">
           <span style={{ whiteSpace: "nowrap" }}>
             <span className="font-extrabold">મોજે : </span>
             {project?.spot?.gaam || "..."}
@@ -164,13 +176,13 @@ const WaterIndexIndex = ({
 
             <div className="mt-2 pt-2 border-t border-gray-300 flex items-center justify-between text-lg font-semibold">
               <p>
-                <span className="text-blue-600">af.infosys146@gmail.com</span>
+                <span className="text-black">af.infosys146@gmail.com</span>
               </p>
               <a
                 href="https://www.afinfosys.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-black hover:underline"
               >
                 www.afinfosys.com
               </a>
@@ -207,7 +219,7 @@ const WaterIndexIndex = ({
       </div>
 
       <p
-        className="absolute text-xs text-gray-800"
+        className="absolute text-xs text-black"
         style={{ bottom: "120px", right: "150px" }}
       >
         Cover - {part}

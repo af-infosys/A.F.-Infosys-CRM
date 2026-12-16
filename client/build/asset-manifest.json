@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.a8d0fa5c.css",
-    "main.js": "/static/js/main.e51e7aba.js",
+    "main.js": "/static/js/main.c8a5a7d5.js",
     "static/js/977.a1af68da.chunk.js": "/static/js/977.a1af68da.chunk.js",
     "static/js/455.1395af92.chunk.js": "/static/js/455.1395af92.chunk.js",
     "static/js/453.53e18daf.chunk.js": "/static/js/453.53e18daf.chunk.js",
@@ -35,6 +35,7 @@
     "static/media/Plot-Pvt.png": "/static/media/Plot-Pvt.77132b32487d00907cee.png",
     "static/media/Single.png": "/static/media/Single.4747829fc336f8681dda.png",
     "static/media/Tap.png": "/static/media/Tap.1747f07682447218723b.png",
+    "static/media/nal.png": "/static/media/nal.1747f07682447218723b.png",
     "static/media/MobileTower.png": "/static/media/MobileTower.d8d6f325668c4052a98b.png",
     "static/media/Watermark-Raw.png": "/static/media/Watermark-Raw.3c235a673f501e51b16f.png",
     "static/media/Watermark.png": "/static/media/Watermark.3c235a673f501e51b16f.png",
@@ -71,13 +72,13 @@
     "static/media/House.png": "/static/media/House.640d0b1e39b36fd2550c.png",
     "index.html": "/index.html",
     "main.a8d0fa5c.css.map": "/static/css/main.a8d0fa5c.css.map",
-    "main.e51e7aba.js.map": "/static/js/main.e51e7aba.js.map",
+    "main.c8a5a7d5.js.map": "/static/js/main.c8a5a7d5.js.map",
     "977.a1af68da.chunk.js.map": "/static/js/977.a1af68da.chunk.js.map",
     "455.1395af92.chunk.js.map": "/static/js/455.1395af92.chunk.js.map",
     "453.53e18daf.chunk.js.map": "/static/js/453.53e18daf.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.a8d0fa5c.css",
-    "static/js/main.e51e7aba.js"
+    "static/js/main.c8a5a7d5.js"
   ]
 }

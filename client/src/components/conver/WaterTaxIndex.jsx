@@ -45,7 +45,7 @@ const WaterTaxIndex = ({
         src={IconImage}
         style={{
           position: "absolute",
-          top: "210px",
+          top: "230px",
           left: "10px",
           width: "calc(100%)",
         }}
@@ -106,23 +106,6 @@ const WaterTaxIndex = ({
         </h2>
       </div>
 
-      {project?.details?.seperateWaterRegister !== true ? (
-        <b
-          style={{
-            position: "absolute",
-            bottom: "-240px",
-            left: "557px",
-            fontSize: "27px",
-            fontWeight: "700",
-            color: "black",
-          }}
-        >
-          {taxes[0]?.values?.residence}/-
-        </b>
-      ) : (
-        ""
-      )}
-
       <b
         style={{
           position: "absolute",
@@ -136,40 +119,6 @@ const WaterTaxIndex = ({
         {taxes[1]?.values?.residence}/-
       </b>
 
-      {project?.details?.seperateWaterRegister !== true ? (
-        <b
-          style={{
-            position: "absolute",
-            bottom: "-300px",
-            left: "670px",
-            fontSize: "27px",
-            fontWeight: "700",
-            color: "black",
-          }}
-        >
-          {taxes[2]?.values?.residence}/-
-        </b>
-      ) : (
-        ""
-      )}
-
-      {project?.details?.seperateWaterRegister !== true ? (
-        <b
-          style={{
-            position: "absolute",
-            bottom: "-300px",
-            left: "945px",
-            fontSize: "27px",
-            fontWeight: "700",
-            color: "black",
-          }}
-        >
-          {taxes[3]?.values?.residence}/-
-        </b>
-      ) : (
-        ""
-      )}
-
       {/* {coverProperties} */}
 
       <b
@@ -182,12 +131,10 @@ const WaterTaxIndex = ({
           color: "black",
         }}
       >
-        <span style={{ fontWeight: "400", color: "#5f5b8e" }}>ભાગ :-</span>{" "}
-        {part} |{" "}
-        <span style={{ fontWeight: "400", color: "#5f5b8e" }}>ક્રમ:</span>{" "}
-        {fromStart}{" "}
-        <span style={{ fontWeight: "400", color: "#5f5b8e" }}>થી</span> {toEnd}{" "}
-        <span style={{ fontWeight: "400", color: "#5f5b8e" }}>સુધી</span>
+        <span style={{ fontWeight: "400" }}>ભાગ :-</span> {part} |{" "}
+        <span style={{ fontWeight: "400" }}>ક્રમ:</span> {fromStart}{" "}
+        <span style={{ fontWeight: "400" }}>થી</span> {toEnd}{" "}
+        <span style={{ fontWeight: "400" }}>સુધી</span>
       </b>
 
       <b
@@ -200,9 +147,8 @@ const WaterTaxIndex = ({
           color: "black",
         }}
       >
-        <span style={{ fontWeight: "400", color: "#5f5b8e" }}>Page No :-</span>{" "}
-        {pageFrom}{" "}
-        <span style={{ fontWeight: "400", color: "#5f5b8e" }}>થી</span> {pageTo}
+        <span style={{ fontWeight: "400" }}>Page No :-</span> {pageFrom}{" "}
+        <span style={{ fontWeight: "400" }}>થી</span> {pageTo}
       </b>
 
       <b
@@ -215,9 +161,7 @@ const WaterTaxIndex = ({
           color: "black",
         }}
       >
-        <span style={{ fontWeight: "400", color: "#5f5b8e" }}>
-          આ રજીસ્ટર ના નળની સંખ્યા :-
-        </span>{" "}
+        <span style={{ fontWeight: "400" }}>આ રજીસ્ટર ના નળની સંખ્યા :-</span>{" "}
         {coverProperties}
       </b>
 
@@ -231,9 +175,7 @@ const WaterTaxIndex = ({
           color: "black",
         }}
       >
-        <span style={{ fontWeight: "400", color: "#5f5b8e" }}>
-          ગામના કુલ નળની સંખ્યા :-
-        </span>{" "}
+        <span style={{ fontWeight: "400" }}>ગામના કુલ નળની સંખ્યા :-</span>{" "}
         {totalHoouse}
       </b>
 

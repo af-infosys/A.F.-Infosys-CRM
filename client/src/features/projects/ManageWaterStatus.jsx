@@ -26,13 +26,13 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 const STATE_STORAGE_KEY = "manageNalOrdersState_v1";
 
 const nalQuicklinks = [
-  { label: "જળ સમિતિ - નળ રજીસ્ટર", path: "/survay/waterTaxRegister" },
+  { label: "પાણી સમિતિ - નળ રજીસ્ટર", path: "/survay/waterTaxRegister" },
   {
-    label: "જળ સમિતિ - નળ રજીસ્ટર Index (પાનોત્રી બુક)",
+    label: "પાણી સમિતિ - નળ રજીસ્ટર Index (પાનોત્રી બુક)",
     path: "/survay/waterIndexReport",
   },
-  { label: "જળ સમિતિ - Tarij Report", path: "/survay/waterTarij" },
-  { label: "Bill / Quotation - જળ સમિતિ", path: "/survay/waterBill" },
+  { label: "પાણી સમિતિ - Tarij Report", path: "/survay/waterTarij" },
+  { label: "Bill / Quotation - પાણી સમિતિ", path: "/survay/waterBill" },
   { label: "1.1 Order Valuation Report", path: "/orderValuation/report" },
   { label: "1.2 Order Valuation Form", path: "/orderValuation/form" },
   { label: "0. Tharaav Set", path: "/orderValuation/tharav" },
