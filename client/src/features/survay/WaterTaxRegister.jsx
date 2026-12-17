@@ -354,7 +354,7 @@ const WaterTaxRegister = () => {
     });
 
     if (!finalState.isCancelled) {
-      pdf.save("3. Tax_Register.pdf");
+      pdf.save(`પાણી સમીટી રજીસ્ટર - ${project?.spot?.gaam}.pdf`);
 
       window.alert("PDF successfully saved.");
     } else {

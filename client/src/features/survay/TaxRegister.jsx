@@ -280,7 +280,7 @@ const TaxRegister = () => {
     });
 
     if (!finalState.isCancelled) {
-      pdf.save("3. Tax_Register.pdf");
+      pdf.save(`3.1. વેરા રજીસ્ટર (9D) - ${project?.spot?.gaam}.pdf`);
       window.alert("PDF successfully saved.");
     } else {
       window.alert("PDF save cancelled.");

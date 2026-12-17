@@ -551,7 +551,7 @@ const WaterYaadi = () => {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
     });
 
-    saveAs(file, `Nal_Dharak_Yaadi_${project?.spot?.gaam || "Report"}.xlsx`);
+    saveAs(file, `નળ ધારકની યાદી - ${project?.spot?.gaam || ""}.xlsx`);
   };
 
   const BUNDLE_SIZE = 100;

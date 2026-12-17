@@ -104,6 +104,7 @@ import ManageBills from "../features/bill/ManageBills";
 import WaterYaadiIndexReport from "../features/survay/WaterYaadiIndexReport";
 import ManageRevenueWorks from "../features/services/ManageRevenueWorks";
 import RevenueWorkForm from "../features/services/RevenueWorkForm";
+import TafavatReport from "../features/survay/TafavatReport";
 
 export default function AppRoutes() {
   const { user } = useAuth();
@@ -448,6 +449,15 @@ export default function AppRoutes() {
             element={
               <ProtectedRoute allowedRoles={["owner"]}>
                 <VasulatRegister />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="tafavat/:projectId"
+            element={
+              <ProtectedRoute allowedRoles={["owner"]}>
+                <TafavatReport />
               </ProtectedRoute>
             }
           />

@@ -338,7 +338,7 @@ const TarijReport = () => {
       await addSectionToPDF(pdf, "pdf-chart", true);
     }
 
-    pdf.save("5. Tarij_Report.pdf");
+    pdf.save(`તારીજ - ${project?.spot?.gaam}.pdf`);
   };
 
   if (loading) return <div>Loading...</div>;

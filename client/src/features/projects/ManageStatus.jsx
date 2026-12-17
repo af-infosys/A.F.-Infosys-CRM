@@ -43,11 +43,11 @@ const quicklinks = [
   { label: "5. વસુલાત રજીસ્ટર (9D)", path: "/survay/vasulatRegister" },
 
   {
-    label: "4.1. પાણી સમિતિ - નળ રજીસ્ટર",
+    label: "4.1. પાણી સમિતિ - રજીસ્ટર",
     path: "/survay/waterTaxRegister",
   },
   {
-    label: "4.2. પાણી સમિતિ - નળ રજીસ્ટર Index (પાનોત્રી બુક)",
+    label: "4.2. પાણી સમિતિ - રજીસ્ટર Index (પાનોત્રી બુક)",
     path: "/survay/waterIndexReport",
   },
 
@@ -58,8 +58,10 @@ const quicklinks = [
     path: "/survay/waterYaadiIndex",
   },
 
-  { label: "6.1. Tarij Report - આકારણી", path: "/survay/tarij" },
-  { label: "6.2. Tarij Report - પાણી સમિતિ", path: "/survay/waterTarij" },
+  { label: "6.1. તફાવત પત્રક", path: "/survay/tafavat" },
+
+  { label: "7.1. Tarij Report - આકારણી", path: "/survay/tarij" },
+  { label: "7.2. Tarij Report - પાણી સમિતિ", path: "/survay/waterTarij" },
 
   { label: "8. Analysis Report", path: "/survay/analysis" },
   { label: "8. Analysis Kacha Report", path: "/survay/kacha" },
