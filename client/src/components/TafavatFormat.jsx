@@ -17,8 +17,6 @@ const formatYearGapGujarati = (gapVal) => {
   return str.includes("વર્ષ") ? guj : `${guj} વર્ષ`;
 };
 
-const SECTION_DIVIDER = { borderRight: "3px solid #000000" };
-
 const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
   const projectDetails =
     typeof project?.details === "string"
@@ -103,17 +101,60 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
     ),
   );
 
-  const cellTextStyle = {
+  // Common Print-Ready Pure Black Styles
+  const boxTableStyle = {
+    width: "100%",
+    borderCollapse: "collapse",
+    border: "2px solid #000000",
     color: "#000000",
-    fontSize: "15px",
-    fontWeight: "600",
+    background: "transparent",
   };
 
-  const headerTextStyle = {
+  // ફક્ત ૧ ઉપલી લીટી માટે મોટા બોલ્ડ ઘાટા અક્ષર
+  const summaryTopHeaderStyle = {
     color: "#000000",
-    fontSize: "15.5px",
-    fontWeight: "700",
+    fontSize: "17px",
+    fontWeight: "800",
+    textAlign: "center",
+    padding: "8px 6px",
+    border: "1.5px solid #000000",
     background: "transparent",
+  };
+
+  // નીચેની વર્ષ અને મિલકતની વિગતો માટે રેગ્યુલર બોલ્ડ
+  const summaryBodyCellStyle = {
+    color: "#000000",
+    fontSize: "14px",
+    fontWeight: "500",
+    textAlign: "left",
+    padding: "6px 10px",
+    border: "1px solid #000000",
+  };
+
+  const mainHeaderStyle = {
+    color: "#000000",
+    fontSize: "15px",
+    fontWeight: "800",
+    textAlign: "center",
+    padding: "6px 4px",
+    border: "1px solid #000000",
+    background: "transparent",
+  };
+
+  const mainCellStyle = {
+    color: "#000000",
+    fontSize: "14.5px",
+    fontWeight: "600",
+    padding: "6px 6px",
+    border: "1px solid #000000",
+    height: "36px",
+  };
+
+  const mainTotalCellStyle = {
+    ...mainCellStyle,
+    fontSize: "15px",
+    fontWeight: "800",
+    borderTop: "2px solid #000000",
   };
 
   return (
@@ -131,7 +172,7 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
           color: "#000000",
         }}
       >
-        તફાવત પત્રક આકારણી બાબત {name && ` - ${name}`}
+        તફાવત આકારણી પત્રક {name && ` - ${name}`}
       </h1>
 
       <div
@@ -139,7 +180,7 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
         style={{
           paddingInline: "50px",
           marginTop: "10px",
-          marginBottom: "12px",
+          marginBottom: "14px",
           color: "#000000",
         }}
       >
@@ -154,319 +195,193 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
         </h3>
       </div>
 
-      {/* Top 3-Column Comparison Summary Box */}
-      <table
-        className="report-table"
+      {/* ================= TOP SECTION: 3 SEPARATE BOXES / TABLES ================= */}
+      <div
         style={{
-          width: "100%",
-          marginBottom: "14px",
-          border: "2px solid #000000",
-          color: "#000000",
+          display: "grid",
+          gridTemplateColumns: "1.1fr 1.1fr 1fr",
+          gap: "16px",
+          marginBottom: "18px",
         }}
       >
-        <thead>
-          <tr>
-            <th
-              className="th"
-              style={{
-                ...headerTextStyle,
-                width: "32%",
-                fontSize: "16px",
-              }}
-            >
-              <span className="formatting">જુની સ્થિતિ</span>
-            </th>
-            <th
-              className="th"
-              style={{
-                ...headerTextStyle,
-                width: "33%",
-                fontSize: "16px",
-              }}
-            >
-              <span className="formatting">નવા મુજબની સ્થિતિ</span>
-            </th>
-            <th
-              className="th"
-              style={{ ...headerTextStyle, width: "35%", fontSize: "15.5px" }}
-            >
-              <span className="formatting">
-                જુની તથા નવી આકારણી કરેલ વર્ષ નો સમય વીતી ગયેલ:{" "}
-                {formatYearGapGujarati(oldData?.yearGap)}
-              </span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td
-              className="td"
-              style={{
-                ...cellTextStyle,
-                textAlign: "left",
-                paddingLeft: "10px",
-              }}
-            >
-              <span className="formatting">
-                <b>જુની આકારણી વર્ષ :</b> {displayOldYear}
-              </span>
-            </td>
-            <td
-              className="td"
-              style={{
-                ...cellTextStyle,
-                textAlign: "left",
-                paddingLeft: "10px",
-              }}
-            >
-              <span className="formatting">
-                <b>નવા મુજબની આકારણી કરેલ વર્ષ :</b> {displayNewYear}
-              </span>
-            </td>
-            <td
-              className="td"
-              style={{
-                ...cellTextStyle,
-                textAlign: "left",
-                paddingLeft: "10px",
-              }}
-            >
-              <span className="formatting">
-                <b>વેરો લેવા પાત્ર મિલકતની સંખ્યા:</b>{" "}
-                {toGujaratiNumber(taxableCount)}
-              </span>
-            </td>
-          </tr>
-          <tr>
-            <td
-              className="td"
-              style={{
-                ...cellTextStyle,
-                textAlign: "left",
-                paddingLeft: "10px",
-              }}
-            >
-              <span className="formatting">
-                <b>જુની આકારણીની કુલ મિલ્કત :</b>{" "}
-                {oldData?.oldTotalCount
-                  ? toGujaratiNumber(oldData.oldTotalCount)
-                  : "—"}
-              </span>
-            </td>
-            <td
-              className="td"
-              style={{
-                ...cellTextStyle,
-                textAlign: "left",
-                paddingLeft: "10px",
-              }}
-            >
-              <span className="formatting">
-                <b>હાલ નવી સ્થિતિ આકારણીની કુલ મિલ્કત :</b>{" "}
-                {toGujaratiNumber(newTotalCount)}
-              </span>
-            </td>
-            <td
-              className="td"
-              style={{
-                ...cellTextStyle,
-                textAlign: "left",
-                paddingLeft: "10px",
-              }}
-            >
-              <span className="formatting">
-                <b>અન્ય મિલકત વેરો ન લેવાની મિલકતની સંખ્યા:</b>{" "}
-                {toGujaratiNumber(nonTaxableCount)}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      {/* Main Tafavat Comparison Table */}
-      <div className="table-responsive">
-        <table
-          className="report-table"
-          style={{ border: "2px solid #000000", color: "#000000" }}
-        >
-          <thead className="thead">
-            <tr style={{ background: "transparent" }}>
-              {/* Section 1: Old */}
-              <th
-                className="th"
-                colSpan="2"
-                rowSpan="2"
-                style={{ ...headerTextStyle, minWidth: "140px" }}
-              >
-                <span className="formatting">જુની સ્થિતિ વેરાઓ</span>
-              </th>
-              <th
-                className="th"
-                colSpan="3"
-                style={{ ...headerTextStyle, ...SECTION_DIVIDER }}
-              >
-                <span className="formatting">કુલ માંગણું</span>
-              </th>
-
-              {/* Section 2: New */}
-              <th
-                className="th"
-                colSpan="2"
-                rowSpan="2"
-                style={{ ...headerTextStyle, minWidth: "140px" }}
-              >
-                <span className="formatting">હાલ નવી સ્થિતિ વેરાઓ</span>
-              </th>
-              <th
-                className="th"
-                colSpan="3"
-                style={{ ...headerTextStyle, ...SECTION_DIVIDER }}
-              >
-                <span className="formatting">કુલ માંગણું</span>
-              </th>
-
-              {/* Section 3: Difference */}
-              <th className="th" colSpan="3" style={headerTextStyle}>
-                <span className="formatting">તફાવત ફાયદા વધઘટ</span>
-              </th>
-
-              <th
-                className="th"
-                rowSpan="2"
-                style={{ ...headerTextStyle, minWidth: "65px" }}
-              >
-                <span className="formatting">કુલ જાદે</span>
-              </th>
-            </tr>
-
+        {/* Box 1: જુની આકારણી સ્થિતિ */}
+        <table style={boxTableStyle}>
+          <thead>
             <tr>
-              {[0, 1, 2].map((sectionIdx) => (
-                <React.Fragment key={sectionIdx}>
-                  <th className="th" style={headerTextStyle}>
-                    <span className="formatting">પા. બા</span>
-                  </th>
-                  <th className="th" style={headerTextStyle}>
-                    <span className="formatting">ચાલુ</span>
-                  </th>
-                  <th
-                    className="th"
-                    style={{
-                      ...headerTextStyle,
-                      ...(sectionIdx < 2 ? SECTION_DIVIDER : {}),
-                    }}
-                  >
-                    <span className="formatting">કુલ</span>
-                  </th>
-                </React.Fragment>
-              ))}
-            </tr>
-
-            {/* Column Index Row: ૧, ૨, ૩, ૪ | ૧, ૨, ૩, ૪ | ૧૧, ૧૨, ૧૩, ૧૪ */}
-            <tr>
-              <th
-                colSpan="2"
-                className="th"
-                style={{ ...headerTextStyle, textAlign: "center" }}
-              >
-                <span className="formatting">{toGujaratiNumber(1)}</span>
+              <th style={summaryTopHeaderStyle}>
+                <span className="formatting">જુની આકારણી સ્થિતિ</span>
               </th>
-              {[2, 3, 4].map((num) => (
-                <th
-                  key={`old-idx-${num}`}
-                  className="th"
-                  style={{
-                    ...headerTextStyle,
-                    textAlign: "center",
-                    ...(num === 4 ? SECTION_DIVIDER : {}),
-                  }}
-                >
-                  <span className="formatting">{toGujaratiNumber(num)}</span>
-                </th>
-              ))}
-
-              <th
-                colSpan="2"
-                className="th"
-                style={{ ...headerTextStyle, textAlign: "center" }}
-              >
-                <span className="formatting">{toGujaratiNumber(1)}</span>
-              </th>
-              {[2, 3, 4].map((num) => (
-                <th
-                  key={`new-idx-${num}`}
-                  className="th"
-                  style={{
-                    ...headerTextStyle,
-                    textAlign: "center",
-                    ...(num === 4 ? SECTION_DIVIDER : {}),
-                  }}
-                >
-                  <span className="formatting">{toGujaratiNumber(num)}</span>
-                </th>
-              ))}
-
-              {[11, 12, 13, 14].map((num) => (
-                <th
-                  key={`diff-idx-${num}`}
-                  className="th"
-                  style={{ ...headerTextStyle, textAlign: "center" }}
-                >
-                  <span className="formatting">{toGujaratiNumber(num)}</span>
-                </th>
-              ))}
             </tr>
           </thead>
+          <tbody>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  જુની આકારણી વર્ષ : <b>{displayOldYear}</b>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  જુની આકારણીની કુલ મિલ્કત :{" "}
+                  <b>
+                    {oldData?.oldTotalCount
+                      ? toGujaratiNumber(oldData.oldTotalCount)
+                      : "—"}
+                  </b>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-          <tbody className="tbody">
+        {/* Box 2: નવી આકારણી મુજબની સ્થિતિ */}
+        <table style={boxTableStyle}>
+          <thead>
+            <tr>
+              <th style={summaryTopHeaderStyle}>
+                <span className="formatting">નવી આકારણી મુજબની સ્થિતિ</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  નવા મુજબની આકારણી કરેલ વર્ષ : <b>{displayNewYear}</b>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  હાલ નવી સ્થિતિ આકારણીની કુલ મિલ્કત :{" "}
+                  <b>{toGujaratiNumber(newTotalCount)}</b>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        {/* Box 3: જુની તથા નવી આકારણી કરેલ કેટલા સમયનો ફરક */}
+        <table style={boxTableStyle}>
+          <thead>
+            <tr>
+              <th style={summaryTopHeaderStyle}>
+                <span className="formatting">
+                  જુની તથા નવી આકારણી કરેલ કેટલા સમયનો ફરક:{" "}
+                  {formatYearGapGujarati(oldData?.yearGap)}
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  વેરો લેવા પાત્ર મિલકતની સંખ્યા:{" "}
+                  <b>{toGujaratiNumber(taxableCount)}</b>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  અન્ય મિલકત વેરો ન લેવાની મિલકતની સંખ્યા:{" "}
+                  <b>{toGujaratiNumber(nonTaxableCount)}</b>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/* ================= MAIN SECTION: 3 SEPARATE TAX TABLES (Cols ૧ to ૧૨) ================= */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1.15fr 1.15fr 0.95fr",
+          gap: "16px",
+          alignItems: "stretch",
+        }}
+      >
+        {/* TABLE 1: જુની સ્થિતિ વેરાઓ (Columns ૧, ૨, ૩, ૪) */}
+        <table style={boxTableStyle}>
+          <thead>
+            <tr>
+              <th colSpan="2" rowSpan="2" style={mainHeaderStyle}>
+                <span className="formatting">જુની સ્થિતિ વેરાઓ</span>
+              </th>
+              <th colSpan="3" style={mainHeaderStyle}>
+                <span className="formatting">કુલ માંગણું</span>
+              </th>
+            </tr>
+            <tr>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">પા. બા</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">ચાલુ</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">કુલ</span>
+              </th>
+            </tr>
+            <tr>
+              <th colSpan="2" style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(1)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(2)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(3)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(4)}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
             {rowsConfig.map((row, idx) => {
               const oldTotal = row.oldPrev + row.oldCurr;
-              const newTotal = row.newPrev + row.newCurr;
-              const diffPrev = row.newPrev - row.oldPrev;
-              const diffCurr = row.newCurr - row.oldCurr;
-              const diffTotal = newTotal - oldTotal;
-
               return (
-                <tr key={row.key}>
-                  {/* Section 1: Old Tax Columns */}
+                <tr key={`old-${row.key}`}>
                   <td
-                    className="td"
-                    style={{ ...cellTextStyle, textAlign: "center" }}
+                    style={{
+                      ...mainCellStyle,
+                      textAlign: "center",
+                      width: "32px",
+                    }}
                   >
                     <span className="formatting">
                       {toGujaratiNumber(idx + 1)}
                     </span>
                   </td>
                   <td
-                    className="td"
                     style={{
-                      ...cellTextStyle,
+                      ...mainCellStyle,
                       textAlign: "left",
                       fontWeight: "700",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     <span className="formatting">{row.label}</span>
                   </td>
-                  <td
-                    className="td"
-                    style={{ ...cellTextStyle, textAlign: "right" }}
-                  >
+                  <td style={{ ...mainCellStyle, textAlign: "right" }}>
                     <span className="formatting">
                       {formatSignedGujarati(row.oldPrev, true)}
                     </span>
                   </td>
-                  <td
-                    className="td"
-                    style={{ ...cellTextStyle, textAlign: "right" }}
-                  >
+                  <td style={{ ...mainCellStyle, textAlign: "right" }}>
                     <span className="formatting">
                       {formatSignedGujarati(row.oldCurr, true)}
                     </span>
                   </td>
                   <td
-                    className="td"
                     style={{
-                      ...cellTextStyle,
-                      ...SECTION_DIVIDER,
+                      ...mainCellStyle,
                       textAlign: "right",
                       fontWeight: "700",
                     }}
@@ -475,47 +390,111 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
                       {formatSignedGujarati(oldTotal, true)}
                     </span>
                   </td>
+                </tr>
+              );
+            })}
+            <tr>
+              <td
+                colSpan="2"
+                style={{ ...mainTotalCellStyle, textAlign: "center" }}
+              >
+                <span className="formatting">એકંદર કુલ</span>
+              </td>
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
+                <span className="formatting">
+                  {formatSignedGujarati(sumOldPrev, true)}
+                </span>
+              </td>
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
+                <span className="formatting">
+                  {formatSignedGujarati(sumOldCurr, true)}
+                </span>
+              </td>
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
+                <span className="formatting">
+                  {formatSignedGujarati(sumOldTotal, true)}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-                  {/* Section 2: New Tax Columns */}
+        {/* TABLE 2: હાલ નવી સ્થિતિ વેરાઓ (Columns ૫, ૬, ૭, ૮) */}
+        <table style={boxTableStyle}>
+          <thead>
+            <tr>
+              <th colSpan="2" rowSpan="2" style={mainHeaderStyle}>
+                <span className="formatting">હાલ નવી સ્થિતિ વેરાઓ</span>
+              </th>
+              <th colSpan="3" style={mainHeaderStyle}>
+                <span className="formatting">કુલ માંગણું</span>
+              </th>
+            </tr>
+            <tr>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">પા. બા</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">ચાલુ</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">કુલ</span>
+              </th>
+            </tr>
+            <tr>
+              <th colSpan="2" style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(5)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(6)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(7)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(8)}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rowsConfig.map((row, idx) => {
+              const newTotal = row.newPrev + row.newCurr;
+              return (
+                <tr key={`new-${row.key}`}>
                   <td
-                    className="td"
-                    style={{ ...cellTextStyle, textAlign: "center" }}
+                    style={{
+                      ...mainCellStyle,
+                      textAlign: "center",
+                      width: "32px",
+                    }}
                   >
                     <span className="formatting">
                       {toGujaratiNumber(idx + 1)}
                     </span>
                   </td>
                   <td
-                    className="td"
                     style={{
-                      ...cellTextStyle,
+                      ...mainCellStyle,
                       textAlign: "left",
                       fontWeight: "700",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     <span className="formatting">{row.label}</span>
                   </td>
-                  <td
-                    className="td"
-                    style={{ ...cellTextStyle, textAlign: "right" }}
-                  >
+                  <td style={{ ...mainCellStyle, textAlign: "right" }}>
                     <span className="formatting">
                       {formatSignedGujarati(row.newPrev, true)}
                     </span>
                   </td>
-                  <td
-                    className="td"
-                    style={{ ...cellTextStyle, textAlign: "right" }}
-                  >
+                  <td style={{ ...mainCellStyle, textAlign: "right" }}>
                     <span className="formatting">
                       {formatSignedGujarati(row.newCurr, true)}
                     </span>
                   </td>
                   <td
-                    className="td"
                     style={{
-                      ...cellTextStyle,
-                      ...SECTION_DIVIDER,
+                      ...mainCellStyle,
                       textAlign: "right",
                       fontWeight: "700",
                     }}
@@ -524,28 +503,95 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
                       {formatSignedGujarati(newTotal, true)}
                     </span>
                   </td>
+                </tr>
+              );
+            })}
+            <tr>
+              <td
+                colSpan="2"
+                style={{ ...mainTotalCellStyle, textAlign: "center" }}
+              >
+                <span className="formatting">એકંદર કુલ</span>
+              </td>
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
+                <span className="formatting">
+                  {formatSignedGujarati(sumNewPrev, true)}
+                </span>
+              </td>
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
+                <span className="formatting">
+                  {formatSignedGujarati(sumNewCurr, true)}
+                </span>
+              </td>
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
+                <span className="formatting">
+                  {formatSignedGujarati(sumNewTotal, true)}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-                  {/* Section 3: Difference Columns */}
-                  <td
-                    className="td"
-                    style={{ ...cellTextStyle, textAlign: "right" }}
-                  >
+        {/* TABLE 3: તફાવત ફાયદા વધઘટ + કુલ જાદે (Columns ૯, ૧૦, ૧૧, ૧૨) */}
+        <table style={boxTableStyle}>
+          <thead>
+            <tr>
+              <th colSpan="3" style={mainHeaderStyle}>
+                <span className="formatting">તફાવત ફાયદા વધઘટ</span>
+              </th>
+              <th rowSpan="2" style={{ ...mainHeaderStyle, width: "68px" }}>
+                <span className="formatting">કુલ જાદે</span>
+              </th>
+            </tr>
+            <tr>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">પા. બા</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">ચાલુ</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">કુલ</span>
+              </th>
+            </tr>
+            <tr>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(9)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(10)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(11)}</span>
+              </th>
+              <th style={mainHeaderStyle}>
+                <span className="formatting">{toGujaratiNumber(12)}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rowsConfig.map((row) => {
+              const oldTotal = row.oldPrev + row.oldCurr;
+              const newTotal = row.newPrev + row.newCurr;
+              const diffPrev = row.newPrev - row.oldPrev;
+              const diffCurr = row.newCurr - row.oldCurr;
+              const diffTotal = newTotal - oldTotal;
+
+              return (
+                <tr key={`diff-${row.key}`}>
+                  <td style={{ ...mainCellStyle, textAlign: "right" }}>
                     <span className="formatting">
                       {formatSignedGujarati(diffPrev, false)}
                     </span>
                   </td>
-                  <td
-                    className="td"
-                    style={{ ...cellTextStyle, textAlign: "right" }}
-                  >
+                  <td style={{ ...mainCellStyle, textAlign: "right" }}>
                     <span className="formatting">
                       {formatSignedGujarati(diffCurr, false)}
                     </span>
                   </td>
                   <td
-                    className="td"
                     style={{
-                      ...cellTextStyle,
+                      ...mainCellStyle,
                       textAlign: "right",
                       fontWeight: "700",
                     }}
@@ -554,153 +600,29 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
                       {formatSignedGujarati(diffTotal, false)}
                     </span>
                   </td>
-
-                  {/* Kul Jade */}
-                  <td className="td" style={cellTextStyle}>
+                  <td style={mainCellStyle}>
                     <span className="formatting"> </span>
                   </td>
                 </tr>
               );
             })}
-
-            {/* Grand Total Row (એકંદર કુલ) */}
-            <tr style={{ borderTop: "2px solid #000000" }}>
-              <td
-                className="td"
-                colSpan="2"
-                style={{
-                  ...cellTextStyle,
-                  fontSize: "16px",
-                  fontWeight: "800",
-                }}
-              >
-                <span className="formatting">એકંદર કુલ</span>
-              </td>
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
-                <span className="formatting">
-                  {formatSignedGujarati(sumOldPrev, true)}
-                </span>
-              </td>
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
-                <span className="formatting">
-                  {formatSignedGujarati(sumOldCurr, true)}
-                </span>
-              </td>
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  ...SECTION_DIVIDER,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
-                <span className="formatting">
-                  {formatSignedGujarati(sumOldTotal, true)}
-                </span>
-              </td>
-
-              <td
-                className="td"
-                colSpan="2"
-                style={{
-                  ...cellTextStyle,
-                  fontSize: "16px",
-                  fontWeight: "800",
-                }}
-              >
-                <span className="formatting">એકંદર કુલ</span>
-              </td>
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
-                <span className="formatting">
-                  {formatSignedGujarati(sumNewPrev, true)}
-                </span>
-              </td>
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
-                <span className="formatting">
-                  {formatSignedGujarati(sumNewCurr, true)}
-                </span>
-              </td>
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  ...SECTION_DIVIDER,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
-                <span className="formatting">
-                  {formatSignedGujarati(sumNewTotal, true)}
-                </span>
-              </td>
-
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
+            <tr>
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
                 <span className="formatting">
                   {formatSignedGujarati(sumDiffPrev, false)}
                 </span>
               </td>
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
                 <span className="formatting">
                   {formatSignedGujarati(sumDiffCurr, false)}
                 </span>
               </td>
-              <td
-                className="td"
-                style={{
-                  ...cellTextStyle,
-                  textAlign: "right",
-                  fontWeight: "800",
-                }}
-              >
+              <td style={{ ...mainTotalCellStyle, textAlign: "right" }}>
                 <span className="formatting">
                   {formatSignedGujarati(sumDiffTotal, false)}
                 </span>
               </td>
-
-              <td className="td" style={cellTextStyle}>
+              <td style={mainTotalCellStyle}>
                 <span className="formatting"> </span>
               </td>
             </tr>
