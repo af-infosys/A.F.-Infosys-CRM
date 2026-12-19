@@ -94,7 +94,7 @@ const Staff = () => {
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(
-          errorData.message || `HTTP error! status: ${response.status}`
+          errorData.message || `HTTP error! status: ${response.status}`,
         );
       }
 
@@ -102,7 +102,7 @@ const Staff = () => {
       setActionMessage(
         `કાર્ય સફળતાપૂર્વક ${method === "PUT" ? "સંપાદિત" : "સોંપાયેલ"}: ${
           result.message
-        }`
+        }`,
       );
       closeWorkModal();
       fetchUsers();
@@ -131,13 +131,13 @@ const Staff = () => {
             "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
-        }
+        },
       );
 
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(
-          errorData.message || `HTTP error! status: ${response.status}`
+          errorData.message || `HTTP error! status: ${response.status}`,
         );
       }
 
@@ -416,7 +416,7 @@ const Staff = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {(() => {
                             const assignedEntry = workEntries.find(
-                              (entry) => entry._id === staff.work
+                              (entry) => entry._id === staff.work,
                             );
                             if (!assignedEntry)
                               return (
@@ -563,7 +563,7 @@ const Staff = () => {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {(() => {
                             const assignedEntry = billWorks.find(
-                              (entry) => entry.id === staff.work
+                              (entry) => entry.id === staff.work,
                             );
                             if (!assignedEntry)
                               return (
@@ -679,12 +679,12 @@ const Staff = () => {
                 </option>
 
                 {currentStaffForWork?.role === "biller"
-                  ? billWorks.map((workEntry) => (
+                  ? billWorks?.reverse()?.map((workEntry) => (
                       <option key={workEntry.id} value={workEntry.id}>
                         {workEntry.id} - {workEntry?.gaam}, {workEntry?.taluko}
                       </option>
                     ))
-                  : workEntries.map((workEntry) => (
+                  : workEntries?.reverse()?.map((workEntry) => (
                       <option key={workEntry._id} value={workEntry._id}>
                         {workEntry.sheetId} - {workEntry.spot?.gaam},{" "}
                         {workEntry.spot?.taluka}
