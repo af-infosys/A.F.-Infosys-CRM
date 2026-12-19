@@ -19,6 +19,14 @@ const parseSafe = (val, fallback = {}) => {
   }
 };
 
+const getTodayYyyyMmDd = () => {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+};
+
 const calculateYearGap = (oldYearStr, newYearStr) => {
   const gujToEng = (s) =>
     String(s || "").replace(/[૦-૯]/g, (d) => String("૦૧૨૩૪૫૬૭૮૯".indexOf(d)));
@@ -95,6 +103,7 @@ const calculateTotal = (data = []) => ({
 });
 
 const createDefaultOldData = (details = {}) => ({
+  reportDate: getTodayYyyyMmDd(),
   oldYear: "",
   newYear: details?.akaraniYear || details?.taxYear || "",
   yearGap: "",
@@ -309,7 +318,7 @@ const TafavatReport = () => {
             જુની સ્થિતિની વિગત દાખલ કરો (તફાવત ગણતરી માટે)
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-4 text-sm">
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
                 જુની આકારણી વર્ષ
@@ -361,6 +370,18 @@ const TafavatReport = () => {
                   handleMetaChange("oldTotalCount", e.target.value)
                 }
                 className="w-full px-2.5 py-1.5 border rounded-md"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                તફાવત પત્રક તારીખ
+              </label>
+              <input
+                type="date"
+                value={oldData.reportDate || getTodayYyyyMmDd()}
+                onChange={(e) => handleMetaChange("reportDate", e.target.value)}
+                className="w-full px-2.5 py-1.5 border rounded-md bg-white"
               />
             </div>
           </div>

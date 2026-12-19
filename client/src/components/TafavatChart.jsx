@@ -20,6 +20,23 @@ import waterTax from "../assets/icon/tax/waterTax.png";
 import specialTax from "../assets/icon/tax/specialTax.png";
 import lightTax from "../assets/icon/tax/lightTax.png";
 import cleanTax from "../assets/icon/tax/cleanTax.png";
+import toGujaratiNumber from "./toGujaratiNumber";
+
+const formatGujaratiDate = (dateStr) => {
+  let target = String(dateStr || "").trim();
+  if (!target) {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    target = `${yyyy}-${mm}-${dd}`;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(target)) {
+    const [yyyy, mm, dd] = target.split("-");
+    return toGujaratiNumber(`${dd}/${mm}/${yyyy}`);
+  }
+  return toGujaratiNumber(target);
+};
 
 const TafavatChart = ({
   project,
@@ -27,6 +44,8 @@ const TafavatChart = ({
   total = {},
   name = "ચાર્ટ તફાવત પત્રક આકારણી બાબત",
 }) => {
+  const displayReportDate = formatGujaratiDate(oldData?.reportDate);
+
   const getTaxTotal = (obj) =>
     (Number(obj?.prev) || 0) + (Number(obj?.curr) || 0);
 
@@ -85,12 +104,30 @@ const TafavatChart = ({
 
   return (
     <div id="pdf-content-wrapper" className="watermark">
-      <h1
-        className="text-xl font-bold text-center mb-0 text-gray-800"
-        style={{ paddingTop: "60px" }}
+      <div
+        style={{
+          position: "relative",
+          marginTop: "60px",
+          marginBottom: "6px",
+        }}
       >
-        {name} | સને {project?.details?.taxYear || ""}
-      </h1>
+        <h1 className="text-xl font-bold text-center mb-0 text-gray-800">
+          {name} | સને {project?.details?.taxYear || ""}
+        </h1>
+
+        <div
+          style={{
+            position: "absolute",
+            right: "10px",
+            top: "10px",
+            fontSize: "16px",
+            fontWeight: "700",
+            color: "#000000",
+          }}
+        >
+          તા. {displayReportDate}
+        </div>
+      </div>
 
       <div
         className="location-info-visible"
