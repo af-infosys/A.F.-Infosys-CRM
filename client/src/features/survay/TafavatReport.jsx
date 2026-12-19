@@ -19,6 +19,18 @@ const parseSafe = (val, fallback = {}) => {
   }
 };
 
+const calculateYearGap = (oldYearStr, newYearStr) => {
+  const gujToEng = (s) =>
+    String(s || "").replace(/[૦-૯]/g, (d) => String("૦૧૨૩૪૫૬૭૮૯".indexOf(d)));
+
+  const oldMatch = gujToEng(oldYearStr).match(/\d{4}/);
+  const newMatch = gujToEng(newYearStr).match(/\d{4}/);
+
+  if (!oldMatch || !newMatch) return "";
+  const diff = Number(newMatch[0]) - Number(oldMatch[0]);
+  return diff >= 0 ? String(diff) : "";
+};
+
 const calculateTotal = (data = []) => ({
   houseTax: {
     curr: data.reduce((s, i) => s + Number(i[20] || 0), 0),
@@ -182,7 +194,16 @@ const TafavatReport = () => {
   const totalAll = useMemo(() => calculateTotal(records), [records]);
 
   const handleMetaChange = (field, value) => {
-    setOldData((prev) => ({ ...prev, [field]: value }));
+    setOldData((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === "oldYear" || field === "newYear") {
+        const computedGap = calculateYearGap(next.oldYear, next.newYear);
+        if (computedGap !== "") {
+          next.yearGap = computedGap;
+        }
+      }
+      return next;
+    });
   };
 
   const handleOldTaxChange = (taxKey, part, value) => {
@@ -199,21 +220,51 @@ const TafavatReport = () => {
     const element = document.getElementById(elementId);
     if (!element) return;
 
-    const canvas = await html2canvas(element, { scale: 1.5 });
-    const imgData = canvas.toDataURL("image/jpeg", 1);
+    const canvas = await html2canvas(element, {
+      scale: 2.5,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      logging: false,
+    });
 
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    const imgData = canvas.toDataURL("image/png");
 
-    if (addNewPage) pdf.addPage();
-    pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
+    const pageWidth = pdf.internal.pageSize.getWidth(); // 355.6 mm (Legal Landscape)
+    const pageHeight = pdf.internal.pageSize.getHeight(); // 215.9 mm
+
+    const marginX = 8; // 8mm left/right margin
+    const marginY = 6; // 6mm top/bottom margin
+    const maxWidth = pageWidth - marginX * 2;
+    const maxHeight = pageHeight - marginY * 2;
+
+    // Aspect ratio preserve karte hue dono width & height me fit karo (zero cutoff)
+    let renderWidth = maxWidth;
+    let renderHeight = (canvas.height * renderWidth) / canvas.width;
+
+    if (renderHeight > maxHeight) {
+      renderHeight = maxHeight;
+      renderWidth = (canvas.width * renderHeight) / canvas.height;
+    }
+
+    // Horizontally center on Legal page
+    const offsetX = (pageWidth - renderWidth) / 2;
+    const offsetY = marginY;
+
+    if (addNewPage) pdf.addPage("legal", "landscape");
+    pdf.addImage(imgData, "PNG", offsetX, offsetY, renderWidth, renderHeight);
   };
 
   const generatePDF = async () => {
-    const pdf = new jsPDF("l", "pt", [912, 1500]);
-    await addSectionToPDF(pdf, "pdf-tafavat-table");
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "mm",
+      format: "legal",
+    });
+
+    await addSectionToPDF(pdf, "pdf-tafavat-table", false);
     await addSectionToPDF(pdf, "pdf-tafavat-chart", true);
-    pdf.save(`તફાવત પત્રક - ${project?.spot?.gaam || "Report"}.pdf`);
+
+    pdf.save(`તફાવત આકારણી પત્રક - ${project?.spot?.gaam || "Report"}.pdf`);
   };
 
   const calculateYearGap = (oldYearStr, newYearStr) => {
@@ -359,17 +410,16 @@ const TafavatReport = () => {
         style={{
           display: "flex",
           flexDirection: "column",
-          gap: "30px",
+          gap: "24px",
         }}
       >
         <div
           id="pdf-tafavat-table"
           style={{
-            width: "1300px",
-            padding: "20px",
-            paddingLeft: "60px",
-            paddingTop: "50px",
+            width: "1320px",
+            padding: "16px 36px 20px 36px",
             background: "#fff",
+            boxSizing: "border-box",
           }}
         >
           <TafavatFormat project={project} oldData={oldData} total={totalAll} />
@@ -378,11 +428,10 @@ const TafavatReport = () => {
         <div
           id="pdf-tafavat-chart"
           style={{
-            width: "1300px",
-            padding: "20px",
-            paddingLeft: "60px",
-            paddingTop: "50px",
+            width: "1320px",
+            padding: "16px 36px 20px 36px",
             background: "#fff",
+            boxSizing: "border-box",
           }}
         >
           <TafavatChart

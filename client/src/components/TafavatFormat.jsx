@@ -86,8 +86,6 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
   const sumDiffTotal = sumNewTotal - sumOldTotal;
 
   const newTotalCount = Number(total?.totalCount) || 0;
-  const taxableCount = Number(total?.countTax) || 0;
-  const nonTaxableCount = Math.max(0, newTotalCount - taxableCount);
 
   const displayOldYear = oldData?.oldYear
     ? toGujaratiNumber(String(oldData.oldYear))
@@ -110,25 +108,33 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
     background: "transparent",
   };
 
-  // ફક્ત ૧ ઉપલી લીટી માટે મોટા બોલ્ડ ઘાટા અક્ષર
+  // ફક્ત ૧ ઉપલી લીટી માટે મોટા બોલ્ડ ઘાટા અક્ષર (No Border)
   const summaryTopHeaderStyle = {
     color: "#000000",
     fontSize: "17px",
     fontWeight: "800",
-    textAlign: "center",
-    padding: "8px 6px",
-    border: "1.5px solid #000000",
+    textAlign: "left",
+    padding: "4px 6px 6px 6px",
+    border: "none",
     background: "transparent",
   };
 
-  // નીચેની વર્ષ અને મિલકતની વિગતો માટે રેગ્યુલર બોલ્ડ
+  // નીચેની વર્ષ અને મિલકતની વિગતો માટે રેગ્યુલર બોલ્ડ (No Border)
   const summaryBodyCellStyle = {
     color: "#000000",
-    fontSize: "14px",
+    fontSize: "14.5px",
     fontWeight: "500",
     textAlign: "left",
-    padding: "6px 10px",
-    border: "1px solid #000000",
+    padding: "3px 6px",
+    border: "none",
+  };
+
+  const borderlessSummaryTableStyle = {
+    width: "100%",
+    borderCollapse: "collapse",
+    border: "none",
+    color: "#000000",
+    background: "transparent",
   };
 
   const mainHeaderStyle = {
@@ -157,31 +163,17 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
     borderTop: "2px solid #000000",
   };
 
-  const topDoubleBorderBoxStyle = {
-    border: "4px double #000000",
-    background: "transparent",
-    display: "flex",
-    flexDirection: "column",
-  };
-
-  const innerSummaryTableStyle = {
-    width: "100%",
-    height: "100%",
-    borderCollapse: "collapse",
-    color: "#000000",
-    background: "transparent",
-  };
-
   return (
     <div
       id="pdf-content-wrapper"
       className="watermark"
       style={{ color: "#000000" }}
     >
+      {/* Heading */}
       <h1
         className="text-center mb-0"
         style={{
-          paddingTop: "18px",
+          paddingTop: "6px",
           fontSize: "24px",
           fontWeight: "800",
           color: "#000000",
@@ -210,163 +202,112 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
         </h3>
       </div>
 
-      {/* ================= TOP SECTION: 3 SEPARATE BOXES (DOUBLE BORDER) ================= */}
+      {/* ================= TOP SECTION: 3 BORDERLESS SUMMARY BLOCKS ================= */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "1.1fr 1.1fr 1fr",
+          gridTemplateColumns: "1.15fr 1.15fr 0.95fr",
           gap: "16px",
-          marginBottom: "18px",
-          alignItems: "stretch",
+          marginBottom: "14px",
+          alignItems: "start",
         }}
       >
-        {/* Box 1: જુની આકારણી સ્થિતિ */}
-        <div style={topDoubleBorderBoxStyle}>
-          <table style={innerSummaryTableStyle}>
-            <thead>
-              <tr>
-                <th
-                  style={{
-                    ...summaryTopHeaderStyle,
-                    borderTop: "none",
-                    borderLeft: "none",
-                    borderRight: "none",
-                  }}
-                >
-                  <span className="formatting">જુની આકારણી સ્થિતિ</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td
-                  style={{
-                    ...summaryBodyCellStyle,
-                    borderLeft: "none",
-                    borderRight: "none",
-                  }}
-                >
-                  <span className="formatting">
-                    જુની આકારણી વર્ષ : <b>{displayOldYear}</b>
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td
-                  style={{
-                    ...summaryBodyCellStyle,
-                    borderLeft: "none",
-                    borderRight: "none",
-                    borderBottom: "none",
-                  }}
-                >
-                  <span className="formatting">
-                    જુની આકારણીની કુલ મિલ્કત :{" "}
-                    <b>
-                      {oldData?.oldTotalCount
-                        ? toGujaratiNumber(oldData.oldTotalCount)
-                        : "—"}
-                    </b>
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        {/* Block 1: જુની આકારણી સ્થિતિ */}
+        <table style={borderlessSummaryTableStyle}>
+          <thead>
+            <tr>
+              <th style={summaryTopHeaderStyle}>
+                <span className="formatting">જુની આકારણી સ્થિતિ</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  જુની આકારણી વર્ષ : <b>{displayOldYear}</b>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  જુની આકારણીની કુલ મિલ્કત :{" "}
+                  <b>
+                    {oldData?.oldTotalCount
+                      ? toGujaratiNumber(oldData.oldTotalCount)
+                      : "—"}
+                  </b>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-        {/* Box 2: નવી આકારણી મુજબની સ્થિતિ */}
-        <div style={topDoubleBorderBoxStyle}>
-          <table style={innerSummaryTableStyle}>
-            <thead>
-              <tr>
-                <th
-                  style={{
-                    ...summaryTopHeaderStyle,
-                    borderTop: "none",
-                    borderLeft: "none",
-                    borderRight: "none",
-                  }}
-                >
-                  <span className="formatting">નવી આકારણી મુજબની સ્થિતિ</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td
-                  style={{
-                    ...summaryBodyCellStyle,
-                    borderLeft: "none",
-                    borderRight: "none",
-                  }}
-                >
-                  <span className="formatting">
-                    નવા મુજબની આકારણી કરેલ વર્ષ : <b>{displayNewYear}</b>
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td
-                  style={{
-                    ...summaryBodyCellStyle,
-                    borderLeft: "none",
-                    borderRight: "none",
-                    borderBottom: "none",
-                  }}
-                >
-                  <span className="formatting">
-                    હાલ નવી સ્થિતિ આકારણીની કુલ મિલ્કત :{" "}
-                    <b>{toGujaratiNumber(newTotalCount)}</b>
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        {/* Block 2: નવી આકારણી મુજબની સ્થિતિ */}
+        <table style={borderlessSummaryTableStyle}>
+          <thead>
+            <tr>
+              <th style={summaryTopHeaderStyle}>
+                <span className="formatting">નવી આકારણી મુજબની સ્થિતિ</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  નવા મુજબની આકારણી કરેલ વર્ષ : <b>{displayNewYear}</b>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style={summaryBodyCellStyle}>
+                <span className="formatting">
+                  હાલ નવી સ્થિતિ આકારણીની કુલ મિલ્કત :{" "}
+                  <b>{toGujaratiNumber(newTotalCount)}</b>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
 
-        {/* Box 3: જુની તથા નવી આકારણી કરેલ કેટલા સમયનો ફરક (No extra rows, wrap allowed) */}
-        <div style={topDoubleBorderBoxStyle}>
-          <table style={innerSummaryTableStyle}>
-            <thead>
-              <tr>
-                <th
-                  style={{
-                    ...summaryTopHeaderStyle,
-                    borderTop: "none",
-                    borderLeft: "none",
-                    borderRight: "none",
-                    whiteSpace: "normal",
-                    lineHeight: "1.4",
-                  }}
-                >
-                  <span className="formatting">
-                    જુની તથા નવી આકારણી કરેલ કેટલા સમયનો ફરક
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td
-                  style={{
-                    ...summaryBodyCellStyle,
-                    borderLeft: "none",
-                    borderRight: "none",
-                    borderBottom: "none",
-                    textAlign: "center",
-                    fontSize: "18px",
-                    fontWeight: "700",
-                    verticalAlign: "middle",
-                  }}
-                >
-                  <span className="formatting">
-                    {formatYearGapGujarati(oldData?.yearGap)}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        {/* Block 3: જુની તથા નવી આકારણી કરેલ કેટલા સમયનો ફરક */}
+        <table style={borderlessSummaryTableStyle}>
+          <thead>
+            <tr>
+              <th
+                style={{
+                  ...summaryTopHeaderStyle,
+                  textAlign: "center",
+                  whiteSpace: "normal",
+                  lineHeight: "1.35",
+                }}
+              >
+                <span className="formatting">
+                  જુની તથા નવી આકારણી કરેલ કેટલા સમયનો ફરક
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td
+                style={{
+                  ...summaryBodyCellStyle,
+                  textAlign: "center",
+                  fontSize: "18px",
+                  fontWeight: "800",
+                  paddingTop: "6px",
+                }}
+              >
+                <span className="formatting">
+                  {formatYearGapGujarati(oldData?.yearGap)}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       {/* ================= MAIN SECTION: 3 SEPARATE TAX TABLES (Cols ૧ to ૧૨) ================= */}
@@ -707,8 +648,9 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
         style={{
           display: "flex",
           justifyContent: "end",
-          paddingRight: "120px",
-          marginTop: "110px",
+          paddingRight: "90px",
+          marginTop: "45px",
+          paddingBottom: "10px",
           color: "#000000",
           fontWeight: "700",
           fontSize: "16px",
@@ -722,8 +664,8 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
           }}
         >
           <b style={{ fontSize: "19px", color: "#000000" }}>તલાટી કમ મંત્રી</b>
-          <p>{project?.spot?.gaam} ગ્રામપંચાયત</p>
-          <p style={{ display: "flex" }}>
+          <p style={{ margin: "2px 0" }}>{project?.spot?.gaam} ગ્રામપંચાયત</p>
+          <p style={{ display: "flex", margin: "2px 0" }}>
             <span>તા. {project?.spot?.taluka}</span>
             <span style={{ marginLeft: "15px" }}>
               જી. {project?.spot?.district}
