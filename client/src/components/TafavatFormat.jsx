@@ -222,49 +222,72 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
         </div>
       </div>
 
-      {/* ગામ / તાલુકો / જિલ્લો + નીચે Horizontal Line */}
+      {/* ગામ / તાલુકો / જિલ્લો — ચારે બાજુ બોર્ડર સાથે બોક્સ */}
       <div
         className="location-info-visible"
         style={{
           paddingInline: "50px",
+          paddingBottom: "2px",
           marginTop: "10px",
-          paddingBottom: "8px",
           marginBottom: "16px",
-          borderBottom: "2px solid #000000",
+          border: "2px solid #000000",
           color: "#000000",
         }}
       >
-        <h2 style={{ fontSize: "20px", fontWeight: "700", color: "#000000" }}>
+        <h2
+          style={{
+            fontSize: "20px",
+            fontWeight: "700",
+            color: "#000000",
+            transform: "translateY(-10px)",
+          }}
+        >
           ગામ: {project?.spot?.gaam || ""}
         </h2>
-        <h3 style={{ fontSize: "20px", fontWeight: "700", color: "#000000" }}>
+        <h3
+          style={{
+            fontSize: "20px",
+            fontWeight: "700",
+            color: "#000000",
+            transform: "translateY(-10px)",
+          }}
+        >
           તાલુકો: {project?.spot?.taluka || ""}
         </h3>
-        <h3 style={{ fontSize: "20px", fontWeight: "700", color: "#000000" }}>
+        <h3
+          style={{
+            fontSize: "20px",
+            fontWeight: "700",
+            color: "#000000",
+            transform: "translateY(-10px)",
+          }}
+        >
           જિલ્લો: {project?.spot?.district || ""}
         </h3>
       </div>
 
-      {/* ================= TOP SECTION: 3 PERFECTLY CENTERED BLOCKS ================= */}
+      {/* ================= TOP SECTION: 3 BLOCKS ALIGNED WITH 3 MAIN TABLES (CENTERED) ================= */}
       <div
         style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "flex-start",
+          display: "grid",
+          gridTemplateColumns: "1.15fr 1.15fr 0.95fr",
+          gap: "16px",
+          alignItems: "start",
           width: "100%",
-          gap: "24px",
           marginBottom: "18px",
           marginTop: "-20px",
           color: "#000000",
         }}
       >
-        {/* Block 1: જુની આકારણી સ્થિતિ */}
-        <div style={{ textAlign: "left" }}>
-          <div style={summaryTopHeaderStyle}>A) જુની આકારણી સ્થિતિ</div>
-          <div style={summaryBodyCellStyle}>
+        {/* Block A: Table 1 ની બરાબર ઉપર, Center Aligned */}
+        <div style={{ textAlign: "center" }}>
+          <div style={{ ...summaryTopHeaderStyle, textAlign: "center" }}>
+            A) જુની આકારણી સ્થિતિ
+          </div>
+          <div style={{ ...summaryBodyCellStyle, textAlign: "center" }}>
             જુની આકારણી વર્ષ : <b>{displayOldYear}</b>
           </div>
-          <div style={summaryBodyCellStyle}>
+          <div style={{ ...summaryBodyCellStyle, textAlign: "center" }}>
             જુની આકારણીની કુલ મિલ્કત :{" "}
             <b>
               {oldData?.oldTotalCount
@@ -274,25 +297,26 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
           </div>
         </div>
 
-        {/* Block 2: નવી આકારણી મુજબની સ્થિતિ */}
-        <div style={{ textAlign: "left" }}>
-          <div style={summaryTopHeaderStyle}>B) નવી આકારણી મુજબની સ્થિતિ</div>
-          <div style={summaryBodyCellStyle}>
+        {/* Block B: Table 2 ની બરાબર ઉપર, Center Aligned */}
+        <div style={{ textAlign: "center" }}>
+          <div style={{ ...summaryTopHeaderStyle, textAlign: "center" }}>
+            B) નવી આકારણી મુજબની સ્થિતિ
+          </div>
+          <div style={{ ...summaryBodyCellStyle, textAlign: "center" }}>
             નવા મુજબની આકારણી કરેલ વર્ષ : <b>{displayNewYear}</b>
           </div>
-          <div style={summaryBodyCellStyle}>
+          <div style={{ ...summaryBodyCellStyle, textAlign: "center" }}>
             હાલ નવી સ્થિતિ આકારણીની કુલ મિલ્કત :{" "}
             <b>{toGujaratiNumber(newTotalCount)}</b>
           </div>
         </div>
 
-        {/* Block 3: જુની તથા નવી આકારણી કરેલ કેટલા સમયનો ફરક */}
-        <div style={{ textAlign: "left" }}>
+        {/* Block C: Table 3 ની બરાબર ઉપર, Center Aligned */}
+        <div style={{ textAlign: "center" }}>
           <div
             style={{
               ...summaryTopHeaderStyle,
-              textAlign: "left",
-              maxWidth: "200px",
+              textAlign: "center",
               paddingBottom: "0px",
             }}
           >
@@ -301,7 +325,7 @@ const TafavatFormat = ({ project, oldData = {}, total = {}, name = "" }) => {
           <div
             style={{
               ...summaryBodyCellStyle,
-              textAlign: "left",
+              textAlign: "center",
               fontSize: "18px",
               fontWeight: "600",
               paddingTop: "0px",
